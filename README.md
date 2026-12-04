@@ -57,7 +57,8 @@ src/components/Film.astro  el escenario: canvas (aria-hidden) + todo el texto en
 - **Móvil (< 900 px)**: dioses arriba, textos abajo en cajas tipo subtítulo; pergaminos al 86 % del ancho.
 - **Cambios respecto al prototipo**: rol con Next.js en lugar de React; email personal (placeholder) en lugar
   del de Avangenio, y el botón "Escríbeme" lleva al formulario mientras no haya email; antetítulo de los
-  pergaminos en `#7A4E10` (el `#8A5A16` original no llegaba a contraste AA sobre el papel).
+  pergaminos en `#7A4E10` (el `#8A5A16` original no llegaba a contraste AA sobre el papel); alas de los
+  talones de Hermes más grandes, de perfil con plumas (`HERMES_WINGS` en `src/film/gods/hermes.ts`).
 
 ## CV en PDF
 

@@ -26,7 +26,7 @@ export const hermes: God = ({ ctx, q, t, reduce, strings }) => {
 
   // Ciclo de carrera
   ctx.save(); ctx.translate(-150, 0);
-  hermesRunner(ctx, reduce ? q * 40 : q * 30 + t / 130, reduce ? 0 : t / 150, em);
+  hermesRunner(ctx, reduce ? q * 40 : q * 30 + t / 130, reduce ? 0 : t / 150, em, HERMES_WINGS);
   ctx.restore();
 
   // Mensajes de luz hacia cada nodo
@@ -52,10 +52,13 @@ export const hermes: God = ({ ctx, q, t, reduce, strings }) => {
   });
 };
 
+/** Tamaño de las alas de los talones (en su sección y en el salto): mayores que en el prototipo, para que se noten. */
+export const HERMES_WINGS = 2.1;
+
 /**
  * Hermes corriendo, a contraluz y mirando a la derecha, con los pies en y≈230. `ph`: fase de la zancada;
  * `cw`: aleteo de capa y alas; `eyeA`: brillo de los ojos; `wings`: tamaño de las alas de los talones
- * (1 en su sección, como en el prototipo; mayor en el salto, para que se noten). Lo usan su sección y el salto.
+ * (1 = las del prototipo; con más de 1, ala de perfil con plumas). Lo usan su sección y el salto.
  */
 export function hermesRunner(ctx: CanvasRenderingContext2D, ph: number, cw: number, eyeA: number, wings = 1) {
   ctx.translate(0, -10 * (0.5 + 0.5 * Math.cos(2 * ph)));
