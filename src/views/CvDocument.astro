@@ -10,6 +10,7 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import { CV } from '../content/cv';
+import { MONOGRAM } from './cv-monogram';
 import { SITE, isPlaceholder } from '../config/site';
 import type { Lang } from '../i18n/config';
 
@@ -36,7 +37,10 @@ const contacts = [
   </head>
   <body>
     <header class="head">
-      <div class="head__mark" aria-hidden="true">JCV</div>
+      <svg class="head__mark" viewBox="0 0 54 54" aria-hidden="true">
+        <circle cx="27" cy="27" r="26.25" />
+        <path transform={`translate(${MONOGRAM.x} ${MONOGRAM.y})`} d={MONOGRAM.d} />
+      </svg>
       <div>
         <h1>{CV.name}</h1>
         <p class="role">{SITE.role[lang]}</p>
@@ -79,22 +83,24 @@ const contacts = [
         ))}
       </section>
 
-      <div class="cols">
-        <section>
-          <h2>{h.education[lang]}</h2>
-          <p><strong>{CV.education.title[lang]}</strong> — {CV.education.place[lang]}, {CV.education.years}</p>
-          <h2 class="mt">{h.languages[lang]}</h2>
-          <ul class="plain">
-            {CV.languages.map((l) => <li><strong>{l.name[lang]}</strong> — {l.level[lang]}</li>)}
-          </ul>
-        </section>
-        <section>
-          <h2>{h.softSkills[lang]}</h2>
-          <ul class="plain">
-            {CV.softSkills.map((s) => <li><strong>{s.name[lang]}</strong> — {s.text[lang]}</li>)}
-          </ul>
-        </section>
-      </div>
+      <section>
+        <h2>{h.education[lang]}</h2>
+        <p class="plain"><strong>{CV.education.title[lang]}</strong> — {CV.education.place[lang]}, {CV.education.years}</p>
+      </section>
+
+      <section>
+        <h2>{h.languages[lang]}</h2>
+        <ul class="plain">
+          {CV.languages.map((l) => <li><strong>{l.name[lang]}</strong> — {l.level[lang]}</li>)}
+        </ul>
+      </section>
+
+      <section>
+        <h2>{h.softSkills[lang]}</h2>
+        <ul class="plain">
+          {CV.softSkills.map((s) => <li><strong>{s.name[lang]}</strong> — {s.text[lang]}</li>)}
+        </ul>
+      </section>
     </main>
   </body>
 </html>
@@ -139,19 +145,19 @@ const contacts = [
     color: #ede6d6;
     border-bottom: 2.5px solid #e8b04a;
   }
+  /* Monograma dibujado (no es texto): ver cv-monogram.ts */
   .head__mark {
     flex: none;
-    display: grid;
-    place-items: center;
     width: 54px;
     height: 54px;
-    border: 1.5px solid #e8b04a;
-    border-radius: 50%;
-    font-family: 'Cinzel', serif;
-    font-weight: 700;
-    font-size: 13pt;
-    letter-spacing: 0.06em;
-    color: #e8b04a;
+  }
+  .head__mark circle {
+    fill: none;
+    stroke: #e8b04a;
+    stroke-width: 1.5;
+  }
+  .head__mark path {
+    fill: #e8b04a;
   }
   h1 {
     margin: 0;
@@ -185,7 +191,7 @@ const contacts = [
   }
 
   section {
-    margin-bottom: 5.5mm;
+    margin-bottom: 5mm;
   }
   h2 {
     display: flex;
@@ -195,7 +201,8 @@ const contacts = [
     font-family: 'Cinzel', serif;
     font-weight: 700;
     font-size: 11pt;
-    letter-spacing: 0.08em;
+    /* sin letter-spacing: con él, la extracción de texto del PDF parte las palabras («P er fil») y los ATS no
+       reconocen los títulos de sección */
     color: #8a5a16;
     break-after: avoid;
   }
@@ -205,33 +212,36 @@ const contacts = [
     height: 1px;
     background: linear-gradient(90deg, #d9b56c, rgba(217, 181, 108, 0));
   }
-  h2.mt {
-    margin-top: 4mm;
-  }
   .summary {
     margin: 0;
     text-align: justify;
   }
+  /* Una sola columna en todo el CV: los lectores automáticos (ATS) leen mal el texto a dos columnas.
+     Cada habilidad en su línea: «Etiqueta: elementos». */
   .skills {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.6mm 8mm;
     margin: 0;
   }
   .skills div {
+    margin-bottom: 0.6mm;
     break-inside: avoid;
   }
   dt {
+    display: inline;
     font-weight: 600;
     color: #2b2216;
   }
+  dt::after {
+    content: ': ';
+  }
   dd {
+    display: inline;
     margin: 0;
     color: #4a4033;
   }
+  /* Un trabajo puede partirse entre páginas (así no deja huecos), pero nunca separa el título del primer
+     punto ni corta un punto por la mitad. */
   .job {
     margin-bottom: 4mm;
-    break-inside: avoid;
   }
   .job__head {
     display: flex;
@@ -240,6 +250,7 @@ const contacts = [
     gap: 12px;
     border-left: 2.5px solid #e8b04a;
     padding-left: 8px;
+    break-after: avoid;
   }
   h3 {
     margin: 0;
@@ -263,18 +274,10 @@ const contacts = [
   }
   .job li {
     margin-bottom: 0.6mm;
+    break-inside: avoid;
   }
   .job li::marker {
     color: #c8902e;
-  }
-  .cols {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    gap: 10mm;
-    break-inside: avoid;
-  }
-  .cols p {
-    margin: 0;
   }
   .plain {
     margin: 0;
