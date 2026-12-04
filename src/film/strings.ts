@@ -25,8 +25,8 @@ const common = {
 } as const satisfies Omit<FilmStrings, 'cronosJobs'>;
 
 export const FILM_STRINGS: Localized<FilmStrings> = {
-  es: { ...common, cronosJobs: ['SECTOR PÚBLICO', 'AVANGENIO', 'QUESTAR', 'RAPIDSTART'] },
-  en: { ...common, cronosJobs: ['PUBLIC SECTOR', 'AVANGENIO', 'QUESTAR', 'RAPIDSTART'] },
+  es: { ...common, cronosJobs: ['SECTOR PÚBLICO', 'AVANGENIO', 'QUESTAR', 'RESNAV'] },
+  en: { ...common, cronosJobs: ['PUBLIC SECTOR', 'AVANGENIO', 'QUESTAR', 'RESNAV'] },
 };
 
 export const filmStrings = (lang: Lang): FilmStrings => FILM_STRINGS[lang];

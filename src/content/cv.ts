@@ -59,23 +59,24 @@ export const CV = {
   experience: [
     {
       role: { es: 'Desarrollador Full Stack', en: 'Full Stack Developer' },
-      company: { es: 'RapidStart (ResNav)', en: 'RapidStart (ResNav)' },
+      company: { es: 'ResNav', en: 'ResNav' },
+      period: { es: 'jun. 2026 – sep. 2026', en: 'Jun 2026 – Sep 2026' },
       bullets: {
         es: [
-          'Contribuí a una plataforma de conversión de nóminas en C#/.NET 10 con FastEndpoints, CQRS, vertical slices y FluentValidation.',
+          'Contribuí a una plataforma full stack de conversión de nóminas: API en C#/.NET 10 con FastEndpoints, CQRS, vertical slices y FluentValidation, y frontend en Next.js 16 + React 19 con TypeScript y Tailwind.',
           'Usé EF Core y SQL Server para la persistencia, las migraciones y el aislamiento de la base de datos de cada caso.',
           'Orquesté la API, los workers, SQL Server, el emulador de blobs y el frontend en Next.js con Aspire.',
           'Integré Entra ID, autorización por roles y Azure Blob Storage para documentos y exportaciones.',
           'Implementé el procesamiento de documentos en segundo plano, la validación, la conciliación y la exportación a hojas de cálculo.',
-          'Usé OpenAPI/Scalar, OpenTelemetry, health checks, xUnit y FluentAssertions.',
+          'Usé OpenAPI/Scalar, OpenTelemetry, health checks, xUnit, FluentAssertions, Vitest y Playwright.',
         ],
         en: [
-          'Contributed to a C#/.NET 10 payroll conversion platform using FastEndpoints, CQRS, vertical slices and FluentValidation.',
+          'Contributed to a full stack payroll conversion platform: a C#/.NET 10 API using FastEndpoints, CQRS, vertical slices and FluentValidation, and a Next.js 16 + React 19 frontend with TypeScript and Tailwind.',
           'Used EF Core and SQL Server for persistence, migrations and case database isolation.',
           'Orchestrated the API, workers, SQL Server, blob emulator and Next.js frontend with Aspire.',
           'Integrated Entra ID, role-based authorization and Azure Blob Storage for documents and exports.',
           'Implemented background document processing, validation, reconciliation and spreadsheet exports.',
-          'Used OpenAPI/Scalar, OpenTelemetry, health checks, xUnit and FluentAssertions.',
+          'Used OpenAPI/Scalar, OpenTelemetry, health checks, xUnit, FluentAssertions, Vitest and Playwright.',
         ],
       },
     },
