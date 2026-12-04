@@ -232,8 +232,9 @@ export const CAPTIONS: Caption[] = [
       },
       {
         kind: 'job',
-        company: { es: 'RapidStart (ResNav)', en: 'RapidStart (ResNav)' },
-        text: { es: 'Full Stack · plataforma de conversión de nóminas en .NET 10', en: 'Full Stack · payroll conversion platform in .NET 10' },
+        company: { es: 'ResNav', en: 'ResNav' },
+        period: { es: 'jun – sep 2026', en: 'Jun – Sep 2026' },
+        text: { es: 'Full Stack · plataforma de conversión de nóminas en .NET 10 y Next.js', en: 'Full Stack · payroll conversion platform in .NET 10 and Next.js' },
         fx: 'rise',
         r: '0.756,0.771,0.785,0.8',
       },
@@ -256,13 +257,13 @@ export interface Project {
 /** Pergaminos del pasillo (sección 08), en orden. Uno por parada de la cámara (FQ): si cambian, ajustar FQ, P1 y P2. */
 export const PROJECTS: Project[] = [
   {
-    company: { es: 'RapidStart (ResNav)', en: 'RapidStart (ResNav)' },
+    company: { es: 'ResNav', en: 'ResNav' },
     title: { es: 'Plataforma de conversión de nóminas', en: 'Payroll conversion platform' },
     text: {
-      es: 'Plataforma en C#/.NET 10 con FastEndpoints, CQRS y vertical slices: procesamiento de documentos en segundo plano, validación, conciliación y exportación a hojas de cálculo, con Aspire orquestando la API, los workers, SQL Server y el frontend en Next.js.',
-      en: 'A C#/.NET 10 platform with FastEndpoints, CQRS and vertical slices: background document processing, validation, reconciliation and spreadsheet exports, with Aspire orchestrating the API, the workers, SQL Server and the Next.js frontend.',
+      es: 'Plataforma full stack: API en C#/.NET 10 con FastEndpoints, CQRS y vertical slices (procesamiento de documentos en segundo plano, validación, conciliación y exportación a hojas de cálculo) y frontend en Next.js 16 + React 19 con TypeScript, Tailwind y shadcn/ui, todo orquestado con Aspire.',
+      en: 'A full stack platform: a C#/.NET 10 API with FastEndpoints, CQRS and vertical slices (background document processing, validation, reconciliation and spreadsheet exports) and a Next.js 16 + React 19 frontend with TypeScript, Tailwind and shadcn/ui, all orchestrated with Aspire.',
     },
-    stack: ['C#', '.NET 10', 'FastEndpoints', 'CQRS', 'FluentValidation', 'EF Core', 'SQL Server', 'Aspire', 'Entra ID', 'Azure Blob Storage', 'Next.js', 'OpenTelemetry', 'xUnit'],
+    stack: ['C#', '.NET 10', 'FastEndpoints', 'CQRS', 'EF Core', 'SQL Server', 'Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS', 'Aspire', 'Entra ID', 'Azure Blob Storage', 'Playwright'],
   },
   {
     company: { es: 'Questar', en: 'Questar' },
