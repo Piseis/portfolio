@@ -10,6 +10,7 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import { CV } from '../content/cv';
+import { MONOGRAM } from './cv-monogram';
 import { SITE, isPlaceholder } from '../config/site';
 import type { Lang } from '../i18n/config';
 
@@ -36,7 +37,10 @@ const contacts = [
   </head>
   <body>
     <header class="head">
-      <div class="head__mark" aria-hidden="true">JCV</div>
+      <svg class="head__mark" viewBox="0 0 54 54" aria-hidden="true">
+        <circle cx="27" cy="27" r="26.25" />
+        <path transform={`translate(${MONOGRAM.x} ${MONOGRAM.y})`} d={MONOGRAM.d} />
+      </svg>
       <div>
         <h1>{CV.name}</h1>
         <p class="role">{SITE.role[lang]}</p>
@@ -141,19 +145,19 @@ const contacts = [
     color: #ede6d6;
     border-bottom: 2.5px solid #e8b04a;
   }
+  /* Monograma dibujado (no es texto): ver cv-monogram.ts */
   .head__mark {
     flex: none;
-    display: grid;
-    place-items: center;
     width: 54px;
     height: 54px;
-    border: 1.5px solid #e8b04a;
-    border-radius: 50%;
-    font-family: 'Cinzel', serif;
-    font-weight: 700;
-    font-size: 13pt;
-    letter-spacing: 0.06em;
-    color: #e8b04a;
+  }
+  .head__mark circle {
+    fill: none;
+    stroke: #e8b04a;
+    stroke-width: 1.5;
+  }
+  .head__mark path {
+    fill: #e8b04a;
   }
   h1 {
     margin: 0;
