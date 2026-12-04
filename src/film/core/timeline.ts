@@ -70,7 +70,7 @@ export const GOD_RANGES = {
   asura: [0.06, 0.21],
   thor: [0.21, 0.33],
   anubis: [0.33, 0.44],
-  hermes: [0.44, 0.55],
+  quetzalcoatl: [0.44, 0.55],
   ra: [0.55, 0.66],
   cronos: [0.66, 0.8],
 } as const;

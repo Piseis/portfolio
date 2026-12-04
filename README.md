@@ -1,7 +1,7 @@
 # Deus Ex Code — portfolio v2 de José Carlos Vilaseca
 
 Portfolio como **película controlada por scroll** con dioses dibujados en canvas (Asura, Thor, Anubis,
-Hermes, Ra, Cronos y Zeus), un pasillo de proyectos con pergaminos y, debajo, un **formulario de contacto
+Quetzalcóatl, Ra, Cronos y Zeus), un pasillo de proyectos con pergaminos y, debajo, un **formulario de contacto
 que envía correo** con Resend desde una función de Vercel. Bilingüe: español en `/`, inglés en `/en/`.
 
 Diseño de referencia: `docs/fixtures/deus-ex-code/` (brief y prototipo; no versionado).
@@ -31,7 +31,7 @@ src/film/
   core/math.ts       easing (smoothstep, smootherstep, easeOutBack…), generador con semilla
   render/rig.ts      "rig" orgánico: extremidades con perfil muscular (Catmull-Rom → bézier), manos, pies, torso, cabezas; silueta a contraluz
   render/fx.ts       halos, ojos, niebla, orbes, brasas, chispas
-  gods/*.ts          un dios por archivo (asura, thor, anubis, hermes, ra, cronos, zeus)
+  gods/*.ts          un dios por archivo (asura, thor, anubis, quetzalcoatl, ra, cronos, zeus); hermes.ts es el corredor del salto
   scenes/            opening (estrellas y anillo), gods (composición por capa), corridor (pasillo), scrolls (pergaminos HTML),
                      storm (Zeus y el rayo), cinema (bandas, viñeta, grano), layer (lienzo fuera de pantalla)
   world.ts           estrellas, polvo, nubes, lluvia, esquirlas, grietas y rayos (semilla fija: siempre iguales)
@@ -57,8 +57,10 @@ src/components/Film.astro  el escenario: canvas (aria-hidden) + todo el texto en
 - **Móvil (< 900 px)**: dioses arriba, textos abajo en cajas tipo subtítulo; pergaminos al 86 % del ancho.
 - **Cambios respecto al prototipo**: rol con Next.js en lugar de React; email personal (placeholder) en lugar
   del de Avangenio, y el botón "Escríbeme" lleva al formulario mientras no haya email; antetítulo de los
-  pergaminos en `#7A4E10` (el `#8A5A16` original no llegaba a contraste AA sobre el papel); alas de los
-  talones de Hermes más grandes, en abanico de plumas (`HERMES_WINGS` en `src/film/gods/hermes.ts`).
+  pergaminos en `#7A4E10` (el `#8A5A16` original no llegaba a contraste AA sobre el papel); el dios de la
+  sección 05 es Quetzalcóatl (`src/film/gods/quetzalcoatl.ts`, color `#6FE0C0`) en lugar de Hermes, que ahora solo
+  aparece en el salto entre secciones, con las alas de los talones más grandes y en abanico de plumas
+  (`HERMES_WINGS` en `src/film/gods/hermes.ts`).
 
 ## CV en PDF
 

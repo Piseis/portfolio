@@ -155,10 +155,10 @@ export const CAPTIONS: Caption[] = [
   },
   {
     id: 'services',
-    color: '#9FD2FF',
+    color: '#6FE0C0',
     describe: {
-      es: 'Hermes corre entre columnas y lanza mensajes de luz a cinco nodos: REST, SOAP, Kafka, OpenAPI y Geotab.',
-      en: 'Hermes runs between columns and throws messages of light to five nodes: REST, SOAP, Kafka, OpenAPI and Geotab.',
+      es: 'Quetzalcóatl, la serpiente emplumada, sale de la tierra y atraviesa cinco anillos que se encienden a su paso: REST, SOAP, Kafka, OpenAPI y Geotab. Su cuerpo los une y lo recorren mensajes de luz.',
+      en: 'Quetzalcóatl, the feathered serpent, rises from the earth and threads through five rings that light up as it passes: REST, SOAP, Kafka, OpenAPI and Geotab. Its body links them and messages of light run along it.',
     },
     items: [
       { kind: 'kicker', text: { es: '05 — SERVICIOS E INTEGRACIONES', en: '05 — SERVICES & INTEGRATIONS' }, fx: 'rise', r: '0.45,0.465,0.535,0.55' },

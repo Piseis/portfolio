@@ -1,56 +1,10 @@
-/** 05 Servicios e integraciones — Hermes: corre entre columnas y lanza mensajes de luz a los nodos. */
-import { clamp01, easeOutCubic, PI, ramp as sq } from '../core/math';
-import { backlight, eyes, glowLabel, orb } from '../render/fx';
+/**
+ * Hermes corriendo, para el salto entre secciones (src/film/jumps/hermes.ts). En el prototipo era el dios de la
+ * sección 05; ahora esa sección es de Quetzalcóatl y Hermes solo aparece en el salto.
+ */
+import { PI } from '../core/math';
+import { eyes } from '../render/fx';
 import { ARM, blob, chain, foot, HEAD_PROFILE, hand, LEG, limb, silhouette, spline, tf, type Chain, type Pt, type Shapes } from '../render/rig';
-import type { God } from './types';
-
-export const hermes: God = ({ ctx, q, t, reduce, strings }) => {
-  const em = sq(q, 0, 0.15);
-  backlight(ctx, -120, -100, 380, '140,200,255', 0.4 * em);
-
-  // Columnas y suelo que pasan (paralaje)
-  const speed = reduce ? 0 : t * 0.22;
-  ctx.save(); ctx.globalAlpha *= 0.85 * em;
-  for (let k = 0; k < 6; k++) {
-    const x = (((k * 290 - (q * 3400 + speed)) % 1740) + 1740) % 1740 - 870;
-    ctx.fillStyle = '#0A0D13'; ctx.strokeStyle = 'rgba(140,200,255,0.25)'; ctx.lineWidth = 1;
-    ctx.fillRect(x - 18, -150, 36, 382); ctx.strokeRect(x - 18, -150, 36, 382);
-    ctx.fillRect(x - 30, -168, 60, 18); ctx.strokeRect(x - 30, -168, 60, 18);
-  }
-  ctx.strokeStyle = 'rgba(160,210,255,0.35)';
-  for (let k = 0; k < 14; k++) {
-    const x = (((k * 130 - (q * 5200 + speed * 1.6)) % 1820) + 1820) % 1820 - 910;
-    ctx.beginPath(); ctx.moveTo(x, 236 + (k % 3) * 4); ctx.lineTo(x + 60, 236 + (k % 3) * 4); ctx.stroke();
-  }
-  ctx.restore();
-
-  // Ciclo de carrera
-  ctx.save(); ctx.translate(-150, 0);
-  hermesRunner(ctx, reduce ? q * 40 : q * 30 + t / 130, reduce ? 0 : t / 150, em, HERMES_WINGS);
-  ctx.restore();
-
-  // Mensajes de luz hacia cada nodo
-  strings.hermesNodes.forEach((n, k) => {
-    const nx = 170, ny = -190 + k * 92;
-    const u = clamp01((q - 0.15 - k * 0.12) / 0.14);
-    if (u > 0 && u < 1) {
-      const sx = -60, sy = -60;
-      for (let tr = 0; tr < 8; tr++) {
-        const uu = easeOutCubic(clamp01(u - tr * 0.03)), cxp = 40, cyp = Math.min(sy, ny) - 120;
-        const x = (1 - uu) * (1 - uu) * sx + 2 * (1 - uu) * uu * cxp + uu * uu * nx;
-        const y = (1 - uu) * (1 - uu) * sy + 2 * (1 - uu) * uu * cyp + uu * uu * ny;
-        orb(ctx, x, y, 5 - tr * 0.5, '150,210,255', (1 - tr / 8) * em);
-      }
-    }
-    if (u >= 1) {
-      const pulse = reduce ? 1 : 0.75 + 0.25 * Math.sin(t / 300 + k);
-      ctx.save(); ctx.globalAlpha *= em; ctx.strokeStyle = `rgba(160,215,255,${pulse})`; ctx.lineWidth = 2; ctx.shadowColor = '#9FD2FF'; ctx.shadowBlur = 14;
-      ctx.beginPath(); ctx.arc(nx, ny, 12, 0, PI * 2); ctx.stroke(); ctx.restore();
-      orb(ctx, nx, ny, 4, '150,210,255', em);
-      glowLabel(ctx, n, nx + 24, ny, '#DDF0FF', 15, 'left', em);
-    }
-  });
-};
 
 /** Pluma unitaria a lo largo de +x (de la raíz a la punta redondeada), algo curvada hacia arriba. */
 const PLUME: Pt[] = [[0, -0.3], [0.3, -0.5], [0.65, -0.5], [0.9, -0.36], [1.03, -0.12], [1.0, 0.06], [0.82, 0.22], [0.5, 0.36], [0.2, 0.36], [0, 0.26]];
@@ -75,13 +29,13 @@ function plumedWing(F: Shapes, plumes: Path2D[], x: number, y: number, u: number
   for (let i = 0; i < 3; i++) feather(PI + a + 0.45 + i * 0.4, u * 1.1, u * 0.58, 0, false);
 }
 
-/** Tamaño de las alas de los talones (en su sección y en el salto): mayores que en el prototipo, para que se noten. */
+/** Tamaño de las alas de los talones en el salto: mayores que en el prototipo, para que se noten. */
 export const HERMES_WINGS = 2.1;
 
 /**
  * Hermes corriendo, a contraluz y mirando a la derecha, con los pies en y≈230. `ph`: fase de la zancada;
  * `cw`: aleteo de capa y alas; `eyeA`: brillo de los ojos; `wings`: tamaño de las alas de los talones
- * (1 = las del prototipo; con más de 1, ala de perfil con plumas). Lo usan su sección y el salto.
+ * (1 = las del prototipo; con más de 1, abanico de plumas).
  */
 export function hermesRunner(ctx: CanvasRenderingContext2D, ph: number, cw: number, eyeA: number, wings = 1) {
   ctx.translate(0, -10 * (0.5 + 0.5 * Math.cos(2 * ph)));
