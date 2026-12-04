@@ -1,0 +1,38 @@
+---
+import { SITE, emailHref, hrefOr } from '../config/site';
+---
+
+<footer class="footer container mono">
+  <p>© {new Date().getFullYear()} {SITE.fullName}</p>
+  <ul>
+    <li><a href={emailHref()}>Email</a></li>
+    <li><a href={hrefOr(SITE.github)}>GitHub</a></li>
+    <li><a href={hrefOr(SITE.linkedin)}>LinkedIn</a></li>
+  </ul>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 32px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  p {
+    margin: 0;
+  }
+  ul {
+    display: flex;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    color: var(--muted);
+  }
+</style>

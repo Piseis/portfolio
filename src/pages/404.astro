@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { routes } from '../i18n/config';
+import { useT } from '../i18n/ui';
+
+const es = useT('es');
+const en = useT('en');
+---
+
+<Base lang="es" alternates={{ es: '/404/', en: '/404/' }} title="404" noindex>
+  <section class="container nf">
+    <p class="mono accent">404</p>
+    <h1>{es('notFoundTitle')}</h1>
+    <p lang="en" class="muted">{en('notFoundTitle')}</p>
+    <p><a href={routes.home('es')}>{es('back')}</a> · <a href={routes.home('en')} lang="en">{en('back')}</a></p>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: 18vh;
+  }
+  h1 {
+    margin-bottom: 8px;
+    font-size: clamp(32px, 5vw, 56px);
+  }
+</style>

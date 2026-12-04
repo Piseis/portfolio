@@ -1,0 +1,136 @@
+/* Tokens del sistema visual. */
+:root {
+  /* Paleta del diseño "Deus Ex Code" */
+  --bg: #050608;
+  --surface: #0e0f13;
+  --border: #2a2620;
+  --border-strong: #4a4436;
+  --text: #ede6d6;
+  --muted: #b7ae9c;
+  --accent: #e8b04a; /* oro; se sobrescribe desde SITE.accent en el layout */
+  --danger: #ff9a8a;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --gutter: clamp(20px, 5vw, 72px);
+  --radius: 10px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+}
+main {
+  flex: 1;
+}
+
+a {
+  color: var(--text);
+}
+a:hover {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+.accent {
+  color: var(--accent);
+}
+.muted {
+  color: var(--muted);
+}
+
+.container {
+  width: min(1040px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: 12px;
+  z-index: 10;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+  border-radius: 8px;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+  color: var(--bg);
+}
+
+.btn {
+  display: inline-block;
+  font: inherit;
+  font-size: 16px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgb(5 6 8 / 0.6);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #07080d;
+  font-weight: 600;
+}
+.btn--primary:hover {
+  color: #07080d;
+  filter: brightness(1.08);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

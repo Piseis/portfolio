@@ -1,0 +1,59 @@
+---
+import { SITE } from '../config/site';
+import { otherLang, routes, type Lang, type Localized } from '../i18n/config';
+import { useT } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  alternates: Localized;
+}
+const { lang, alternates } = Astro.props;
+const t = useT(lang);
+const alt = otherLang(lang);
+---
+
+<header class="header container">
+  <a class="brand mono" href={routes.home(lang)}>{SITE.fullName}<span class="accent" aria-hidden="true">_</span></a>
+  <nav class="nav mono" aria-label={lang === 'es' ? 'Principal' : 'Main'}>
+    <a href={`${routes.home(lang)}#contact`}>{t('navContact')}</a>
+    <a class="lang" href={alternates[alt]} hreflang={alt} lang={alt}>
+      {alt.toUpperCase()}<span class="sr-only"> · {t('switchLang')}</span>
+    </a>
+  </nav>
+</header>
+
+<style>
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 22px;
+  }
+  .brand {
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 14px;
+  }
+  .nav a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .nav a:hover {
+    color: var(--accent);
+  }
+  .lang {
+    padding: 6px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+</style>

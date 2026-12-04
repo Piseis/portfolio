@@ -1,0 +1,76 @@
+---
+import '@fontsource/cinzel/500.css';
+import '@fontsource/cinzel/700.css';
+import '@fontsource/cinzel/900.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config/site';
+import { LANGS, LOCALE_TAG, type Lang, type Localized } from '../i18n/config';
+import { useT } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** ruta de esta misma página en cada idioma (hreflang y selector de idioma) */
+  alternates: Localized;
+  title?: string;
+  description?: string;
+  /** páginas de resultado del formulario: fuera de los buscadores */
+  noindex?: boolean;
+  /** portada: la película pone su propia cabecera (HUD) y activa el modo película si hay JS */
+  film?: boolean;
+  /** enlace para saltar (accesibilidad); por defecto, al contenido */
+  skip?: { href: string; label: string };
+}
+
+const { lang, alternates, title = SITE.title[lang], description = SITE.description[lang], noindex = false, film = false } = Astro.props;
+const t = useT(lang);
+const skip = Astro.props.skip ?? { href: '#main', label: t('skipToContent') };
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const ogImage = new URL('/og.png', SITE.url).href;
+---
+
+<!doctype html>
+<html lang={lang} style={`--accent: ${SITE.accent}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(alternates[l], SITE.url).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(alternates.es, SITE.url).href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0E1116" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={LOCALE_TAG[lang]} />
+    <meta property="og:site_name" content={SITE.fullName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {
+      film && (
+        /* Antes del primer pintado: con JS la portada entra en modo película; sin JS queda como documento lineal. */
+        <script is:inline>document.documentElement.classList.add('film-on');</script>
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href={skip.href}>{skip.label}</a>
+    {!film && <Header lang={lang} alternates={alternates} />}
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
