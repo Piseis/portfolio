@@ -1,0 +1,296 @@
+---
+/**
+ * CV maquetado para imprimir (A4). scripts/cv-pdf.mjs lo convierte en public/cv/*.pdf.
+ * Cabecera propia a juego con el portfolio: banda oscura, nombre en Cinzel y filete dorado.
+ */
+import '@fontsource/cinzel/700.css';
+import '@fontsource/cinzel/900.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import { CV } from '../content/cv';
+import { SITE, isPlaceholder } from '../config/site';
+import type { Lang } from '../i18n/config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const h = CV.headings;
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const contacts = [
+  { label: SITE.location[lang] },
+  { label: SITE.email, href: `mailto:${SITE.email}` },
+  { label: bare(SITE.github), href: SITE.github },
+  ...(isPlaceholder(SITE.linkedin) ? [] : [{ label: bare(SITE.linkedin), href: SITE.linkedin }]),
+].filter((c) => !isPlaceholder(c.label));
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>CV — {CV.name}</title>
+  </head>
+  <body>
+    <header class="head">
+      <div class="head__mark" aria-hidden="true">JCV</div>
+      <div>
+        <h1>{CV.name}</h1>
+        <p class="role">{SITE.role[lang]}</p>
+        <ul class="contact">
+          {contacts.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : c.label}</li>)}
+        </ul>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>{h.summary[lang]}</h2>
+        <p class="summary">{CV.summary[lang]}</p>
+      </section>
+
+      <section>
+        <h2>{h.skills[lang]}</h2>
+        <dl class="skills">
+          {CV.skills.map((s) => (
+            <div>
+              <dt>{s.label[lang]}</dt>
+              <dd>{s.items[lang]}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section>
+        <h2>{h.experience[lang]}</h2>
+        {CV.experience.map((j) => (
+          <article class="job">
+            <div class="job__head">
+              <h3>{j.role[lang]} · <span>{j.company[lang]}</span></h3>
+              {j.period && <p class="job__period">{j.period[lang]}</p>}
+            </div>
+            <ul>
+              {j.bullets[lang].map((b) => <li>{b}</li>)}
+            </ul>
+          </article>
+        ))}
+      </section>
+
+      <div class="cols">
+        <section>
+          <h2>{h.education[lang]}</h2>
+          <p><strong>{CV.education.title[lang]}</strong> — {CV.education.place[lang]}, {CV.education.years}</p>
+          <h2 class="mt">{h.languages[lang]}</h2>
+          <ul class="plain">
+            {CV.languages.map((l) => <li><strong>{l.name[lang]}</strong> — {l.level[lang]}</li>)}
+          </ul>
+        </section>
+        <section>
+          <h2>{h.softSkills[lang]}</h2>
+          <ul class="plain">
+            {CV.softSkills.map((s) => <li><strong>{s.name[lang]}</strong> — {s.text[lang]}</li>)}
+          </ul>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  /* Márgenes laterales en el body (no en @page): así la banda de la cabecera llega de borde a borde. */
+  @page {
+    size: A4;
+    margin: 14mm 0 16mm;
+  }
+  @page :first {
+    margin-top: 0;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    margin: 0;
+    padding: 0 16mm;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.5;
+    color: #221d16;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Cabecera: banda oscura a sangre (márgenes negativos = margen lateral de la página) */
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 0 -16mm 7mm;
+    padding: 11mm 16mm 9mm;
+    background: #07080b;
+    color: #ede6d6;
+    border-bottom: 2.5px solid #e8b04a;
+  }
+  .head__mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border: 1.5px solid #e8b04a;
+    border-radius: 50%;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 13pt;
+    letter-spacing: 0.06em;
+    color: #e8b04a;
+  }
+  h1 {
+    margin: 0;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 21pt;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    color: #f3e6c8;
+  }
+  .role {
+    margin: 3px 0 8px;
+    font-size: 10pt;
+    color: #e8b04a;
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    color: #c9c0ae;
+  }
+  .contact li + li::before {
+    content: '·';
+    margin-right: 14px;
+    color: #e8b04a;
+  }
+
+  section {
+    margin-bottom: 5.5mm;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 2.5mm;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 11pt;
+    letter-spacing: 0.08em;
+    color: #8a5a16;
+    break-after: avoid;
+  }
+  h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, #d9b56c, rgba(217, 181, 108, 0));
+  }
+  h2.mt {
+    margin-top: 4mm;
+  }
+  .summary {
+    margin: 0;
+    text-align: justify;
+  }
+  .skills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6mm 8mm;
+    margin: 0;
+  }
+  .skills div {
+    break-inside: avoid;
+  }
+  dt {
+    font-weight: 600;
+    color: #2b2216;
+  }
+  dd {
+    margin: 0;
+    color: #4a4033;
+  }
+  .job {
+    margin-bottom: 4mm;
+    break-inside: avoid;
+  }
+  .job__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    border-left: 2.5px solid #e8b04a;
+    padding-left: 8px;
+  }
+  h3 {
+    margin: 0;
+    font-size: 10.5pt;
+    font-weight: 600;
+  }
+  h3 span {
+    font-weight: 500;
+    color: #6b5a40;
+  }
+  .job__period {
+    margin: 0;
+    flex: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    color: #6b5a40;
+  }
+  .job ul {
+    margin: 1.5mm 0 0;
+    padding-left: 18px;
+  }
+  .job li {
+    margin-bottom: 0.6mm;
+  }
+  .job li::marker {
+    color: #c8902e;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 10mm;
+    break-inside: avoid;
+  }
+  .cols p {
+    margin: 0;
+  }
+  .plain {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .plain li {
+    margin-bottom: 1mm;
+  }
+
+  @media screen {
+    body {
+      max-width: 210mm;
+      margin: 0 auto;
+      padding-bottom: 16mm;
+      background: #fff;
+    }
+  }
+</style>
