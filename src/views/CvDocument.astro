@@ -79,22 +79,24 @@ const contacts = [
         ))}
       </section>
 
-      <div class="cols">
-        <section>
-          <h2>{h.education[lang]}</h2>
-          <p><strong>{CV.education.title[lang]}</strong> — {CV.education.place[lang]}, {CV.education.years}</p>
-          <h2 class="mt">{h.languages[lang]}</h2>
-          <ul class="plain">
-            {CV.languages.map((l) => <li><strong>{l.name[lang]}</strong> — {l.level[lang]}</li>)}
-          </ul>
-        </section>
-        <section>
-          <h2>{h.softSkills[lang]}</h2>
-          <ul class="plain">
-            {CV.softSkills.map((s) => <li><strong>{s.name[lang]}</strong> — {s.text[lang]}</li>)}
-          </ul>
-        </section>
-      </div>
+      <section>
+        <h2>{h.education[lang]}</h2>
+        <p class="plain"><strong>{CV.education.title[lang]}</strong> — {CV.education.place[lang]}, {CV.education.years}</p>
+      </section>
+
+      <section>
+        <h2>{h.languages[lang]}</h2>
+        <ul class="plain">
+          {CV.languages.map((l) => <li><strong>{l.name[lang]}</strong> — {l.level[lang]}</li>)}
+        </ul>
+      </section>
+
+      <section>
+        <h2>{h.softSkills[lang]}</h2>
+        <ul class="plain">
+          {CV.softSkills.map((s) => <li><strong>{s.name[lang]}</strong> — {s.text[lang]}</li>)}
+        </ul>
+      </section>
     </main>
   </body>
 </html>
@@ -185,7 +187,7 @@ const contacts = [
   }
 
   section {
-    margin-bottom: 5.5mm;
+    margin-bottom: 5mm;
   }
   h2 {
     display: flex;
@@ -195,7 +197,8 @@ const contacts = [
     font-family: 'Cinzel', serif;
     font-weight: 700;
     font-size: 11pt;
-    letter-spacing: 0.08em;
+    /* sin letter-spacing: con él, la extracción de texto del PDF parte las palabras («P er fil») y los ATS no
+       reconocen los títulos de sección */
     color: #8a5a16;
     break-after: avoid;
   }
@@ -205,33 +208,36 @@ const contacts = [
     height: 1px;
     background: linear-gradient(90deg, #d9b56c, rgba(217, 181, 108, 0));
   }
-  h2.mt {
-    margin-top: 4mm;
-  }
   .summary {
     margin: 0;
     text-align: justify;
   }
+  /* Una sola columna en todo el CV: los lectores automáticos (ATS) leen mal el texto a dos columnas.
+     Cada habilidad en su línea: «Etiqueta: elementos». */
   .skills {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.6mm 8mm;
     margin: 0;
   }
   .skills div {
+    margin-bottom: 0.6mm;
     break-inside: avoid;
   }
   dt {
+    display: inline;
     font-weight: 600;
     color: #2b2216;
   }
+  dt::after {
+    content: ': ';
+  }
   dd {
+    display: inline;
     margin: 0;
     color: #4a4033;
   }
+  /* Un trabajo puede partirse entre páginas (así no deja huecos), pero nunca separa el título del primer
+     punto ni corta un punto por la mitad. */
   .job {
     margin-bottom: 4mm;
-    break-inside: avoid;
   }
   .job__head {
     display: flex;
@@ -240,6 +246,7 @@ const contacts = [
     gap: 12px;
     border-left: 2.5px solid #e8b04a;
     padding-left: 8px;
+    break-after: avoid;
   }
   h3 {
     margin: 0;
@@ -263,18 +270,10 @@ const contacts = [
   }
   .job li {
     margin-bottom: 0.6mm;
+    break-inside: avoid;
   }
   .job li::marker {
     color: #c8902e;
-  }
-  .cols {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    gap: 10mm;
-    break-inside: avoid;
-  }
-  .cols p {
-    margin: 0;
   }
   .plain {
     margin: 0;
