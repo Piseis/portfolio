@@ -1,0 +1,213 @@
+---
+/**
+ * Formulario de contacto. Sin JS: POST normal a /api/contact/ (con barra: trailingSlash "always") y redirección a la página de enviado/error.
+ * Con JS: envío con fetch, errores por campo y mensaje de estado sin salir de la página.
+ */
+import { SITE, emailHref, isPlaceholder } from '../config/site';
+import type { Lang } from '../i18n/config';
+import { useT } from '../i18n/ui';
+import { LIMITS } from '../lib/contact/schema';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const messages = {
+  sending: t('sending'),
+  send: t('send'),
+  sent: t('sent'),
+  invalid: t('errInvalid'),
+  rate_limited: t('errRateLimited'),
+  unavailable: t('errUnavailable'),
+  send_failed: t('errSendFailed'),
+  bad_request: t('errSendFailed'),
+};
+---
+
+<form class="contact-form" method="post" action="/api/contact/" data-contact-form data-messages={JSON.stringify(messages)}>
+  <input type="hidden" name="lang" value={lang} />
+
+  <div class="field">
+    <label for="cf-name">{t('fieldName')}</label>
+    <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} aria-describedby="cf-name-err" />
+    <p class="field__error" id="cf-name-err" hidden>{t('errName')}</p>
+  </div>
+
+  <div class="field">
+    <label for="cf-email">{t('fieldEmail')}</label>
+    <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength={LIMITS.email} aria-describedby="cf-email-err" />
+    <p class="field__error" id="cf-email-err" hidden>{t('errEmail')}</p>
+  </div>
+
+  <div class="field">
+    <label for="cf-message">{t('fieldMessage')}</label>
+    <textarea
+      id="cf-message"
+      name="message"
+      rows="6"
+      required
+      minlength={LIMITS.messageMin}
+      maxlength={LIMITS.messageMax}
+      aria-describedby="cf-message-err"></textarea>
+    <p class="field__error" id="cf-message-err" hidden>{t('errMessage')}</p>
+  </div>
+
+  <!-- Trampa para bots: las personas no lo ven ni llegan a él con el teclado. -->
+  <div class="trap" aria-hidden="true">
+    <label for="cf-website">{t('fieldWebsite')}</label>
+    <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="actions">
+    <button class="btn btn--primary" type="submit">{t('send')}</button>
+    <p class="status" role="status" aria-live="polite" data-status></p>
+  </div>
+
+  {
+    !isPlaceholder(SITE.email) && (
+      <p class="alt muted">
+        {t('orWriteTo')} <a href={emailHref()}>{SITE.email}</a>
+      </p>
+    )
+  }
+</form>
+
+<script>
+  type Messages = Record<string, string>;
+  type Reply = { ok: boolean; error?: string; fields?: string[] };
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-contact-form]')) {
+    const msgs = JSON.parse(form.dataset.messages ?? '{}') as Messages;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    const setFieldError = (name: string, on: boolean) => {
+      const input = form.elements.namedItem(name) as HTMLInputElement | null;
+      const err = form.querySelector<HTMLElement>(`#cf-${name}-err`);
+      if (!input || !err) return;
+      input.setAttribute('aria-invalid', String(on));
+      err.hidden = !on;
+    };
+    const clearErrors = () => ['name', 'email', 'message'].forEach((n) => setFieldError(n, false));
+
+    // Con JS los errores se muestran junto a cada campo; sin JS valida el navegador (atributos required…).
+    form.noValidate = true;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+      status.dataset.state = '';
+
+      // Validación del navegador primero (sin viaje al servidor).
+      const invalid = ['name', 'email', 'message'].filter((n) => !(form.elements.namedItem(n) as HTMLInputElement).checkValidity());
+      if (invalid.length) {
+        invalid.forEach((n) => setFieldError(n, true));
+        (form.elements.namedItem(invalid[0]!) as HTMLElement).focus();
+        status.textContent = msgs.invalid ?? '';
+        status.dataset.state = 'error';
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = msgs.sending ?? '';
+      status.textContent = '';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        const reply = (await res.json().catch(() => ({ ok: false, error: 'send_failed' }))) as Reply;
+        if (reply.ok) {
+          form.reset();
+          status.textContent = msgs.sent ?? '';
+          status.dataset.state = 'ok';
+        } else {
+          reply.fields?.forEach((n) => setFieldError(n, true));
+          status.textContent = msgs[reply.error ?? 'send_failed'] ?? msgs.send_failed ?? '';
+          status.dataset.state = 'error';
+        }
+      } catch {
+        status.textContent = msgs.send_failed ?? '';
+        status.dataset.state = 'error';
+      } finally {
+        button.disabled = false;
+        button.textContent = msgs.send ?? '';
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact-form {
+    display: grid;
+    gap: 20px;
+    max-width: 640px;
+  }
+  .field {
+    display: grid;
+    gap: 8px;
+  }
+  label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  input,
+  textarea {
+    font: inherit;
+    font-size: 17px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    width: 100%;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 140px;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  [aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+  .field__error {
+    margin: 0;
+    font-size: 14px;
+    color: var(--danger);
+  }
+  .trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .status {
+    margin: 0;
+  }
+  .status[data-state='ok'] {
+    color: var(--accent);
+  }
+  .status[data-state='error'] {
+    color: var(--danger);
+  }
+  .alt {
+    margin: 0;
+    font-size: 15px;
+  }
+</style>

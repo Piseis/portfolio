@@ -1,0 +1,61 @@
+---
+/** Destino del formulario cuando se envía sin JS (redirección 303 desde /api/contact). */
+import Base from '../layouts/Base.astro';
+import { SITE, emailHref, isPlaceholder } from '../config/site';
+import { routes, type Lang } from '../i18n/config';
+import { useT } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  result: 'sent' | 'error';
+}
+const { lang, result } = Astro.props;
+const t = useT(lang);
+const route = result === 'sent' ? routes.contactSent : routes.contactError;
+const reasons = {
+  invalid: t('errInvalid'),
+  rate_limited: t('errRateLimited'),
+  unavailable: t('errUnavailable'),
+  send_failed: t('errSendFailed'),
+  bad_request: t('errSendFailed'),
+};
+---
+
+<Base lang={lang} alternates={{ es: route('es'), en: route('en') }} title={`${t(result === 'sent' ? 'sentTitle' : 'errorTitle')} — ${SITE.fullName}`} noindex>
+  <section class="result container">
+    <h1>{t(result === 'sent' ? 'sentTitle' : 'errorTitle')}</h1>
+    <p class="msg" data-reason-target data-reasons={JSON.stringify(reasons)}>{t(result === 'sent' ? 'sent' : 'errSendFailed')}</p>
+    {
+      result === 'error' && !isPlaceholder(SITE.email) && (
+        <p class="muted">
+          {t('orWriteTo')} <a href={emailHref()}>{SITE.email}</a>
+        </p>
+      )
+    }
+    <p><a class="btn" href={result === 'sent' ? routes.home(lang) : `${routes.home(lang)}#contact`}>{t('back')}</a></p>
+  </section>
+</Base>
+
+<script>
+  // ?reason=… concreta el motivo del error (la página es estática; sin JS se ve el mensaje genérico).
+  const el = document.querySelector<HTMLElement>('[data-reason-target]');
+  const reason = new URLSearchParams(location.search).get('reason');
+  if (el && reason) {
+    const text = (JSON.parse(el.dataset.reasons ?? '{}') as Record<string, string>)[reason];
+    if (text) el.textContent = text;
+  }
+</script>
+
+<style>
+  .result {
+    padding-block: 18vh;
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-size: clamp(36px, 5vw, 60px);
+    letter-spacing: -0.02em;
+  }
+  .msg {
+    font-size: 20px;
+  }
+</style>
