@@ -54,9 +54,10 @@ export const hermes: God = ({ ctx, q, t, reduce, strings }) => {
 
 /**
  * Hermes corriendo, a contraluz y mirando a la derecha, con los pies en y≈230. `ph`: fase de la zancada;
- * `cw`: aleteo de capa y alas; `eyeA`: brillo de los ojos. Lo usan su sección y el salto entre secciones.
+ * `cw`: aleteo de capa y alas; `eyeA`: brillo de los ojos; `wings`: tamaño de las alas de los talones
+ * (1 en su sección, como en el prototipo; mayor en el salto, para que se noten). Lo usan su sección y el salto.
  */
-export function hermesRunner(ctx: CanvasRenderingContext2D, ph: number, cw: number, eyeA: number) {
+export function hermesRunner(ctx: CanvasRenderingContext2D, ph: number, cw: number, eyeA: number, wings = 1) {
   ctx.translate(0, -10 * (0.5 + 0.5 * Math.cos(2 * ph)));
   const F: Shapes = [];
   const lean = 0.2;
@@ -78,7 +79,14 @@ export function hermesRunner(ctx: CanvasRenderingContext2D, ph: number, cw: numb
     const fa = l.shin - PI / 2 - 0.15;
     foot(F, fx2, fy, 13, fa, 1);
     // alas del talón
-    blob(F, tf([[0, -0.2], [-1.6, -1.3 - Math.sin(cw * 3 + l.k) * 0.3], [-1.2, -0.6], [-2.0, -0.7 - Math.sin(cw * 3 + l.k) * 0.25], [-0.2, 0.25]], fx2 - 4, fy - 6, 13, fa));
+    const flap = Math.sin(cw * 3 + l.k);
+    if (wings > 1) {
+      // ala grande (salto entre secciones): ala de perfil, arco alto delante y plumas escalonadas hacia atrás
+      const o = flap * 0.18;
+      blob(F, tf([[0.2, 0.15], [-0.15, -0.9], [-0.7, -1.7 + o], [-1.5, -1.85 + o * 1.3], [-2.7, -1.5 + o * 1.5], [-2.05, -1.05 + o], [-2.45, -0.8 + o * 0.8], [-1.7, -0.55 + o * 0.5], [-1.95, -0.25 + o * 0.4], [-1.15, -0.12], [-1.2, 0.12], [-0.4, 0.05]], fx2 - 6, fy - 6, 13 * wings, fa * 0.3));
+    } else {
+      blob(F, tf([[0, -0.2], [-1.6, -1.3 - flap * 0.3], [-1.2, -0.6], [-2.0, -0.7 - flap * 0.25], [-0.2, 0.25]], fx2 - 4, fy - 6, 13, fa));
+    }
   };
   const drawArm = (a: (typeof arms)[number], front: boolean) => {
     const J = chain(sh[0], sh[1], a.up, 70, a.fo, 64);

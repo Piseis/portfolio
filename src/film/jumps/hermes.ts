@@ -11,6 +11,8 @@ import type { JumpFx } from '../jump';
 
 const RGB = '159,210,255'; // el azul de Hermes (#9FD2FF)
 const LINES = 46;
+/** Alas de los talones en el salto: más grandes que en su sección, para que se noten. */
+const WINGS = 2.1;
 const SPARKS = 60;
 const frac = (x: number) => x - Math.floor(x);
 const hash = (i: number, s: number) => frac(Math.sin(i * 12.9898 + s * 78.233) * 43758.5453);
@@ -99,7 +101,7 @@ function drawRunner(main: CanvasRenderingContext2D, W: number, H: number, xh: nu
   const s = Math.min(H * 0.42, W * 0.6) / 470;
   lc.translate(xh + 40 * s, H * 0.52);
   lc.scale(s, s);
-  hermesRunner(lc, t / 55, t / 90, 1);
+  hermesRunner(lc, t / 70, t / 110, 1, WINGS);
   // Ecos: la figura desplazada hacia atrás (en el sentido de la carrera) y cada vez más tenue.
   const back = Math.sign(m.a) * -1;
   main.save(); main.setTransform(1, 0, 0, 1, 0, 0);

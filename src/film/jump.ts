@@ -9,13 +9,13 @@ import { clamp01, smoothstep } from './core/math';
 import type { World } from './world';
 
 /** Duración del efecto (tapar + destapar). */
-export const JUMP_MS = 1000;
+export const JUMP_MS = 1800;
 /** Momento (0..1 del efecto) en el que la pantalla está tapada del todo y se salta. */
 export const SNAP_AT = 0.45;
 /** Tapado total entre estos dos momentos. */
 const FULL_FROM = 0.35, FULL_TO = 0.55;
 /** Tras el salto, el scroll avanza de `land` a `at` en este tiempo. */
-export const GLIDE_MS = 900;
+export const GLIDE_MS = 1200;
 /** Con movimiento reducido: fundido corto y sin avance. */
 export const JUMP_MS_REDUCED = 500;
 
