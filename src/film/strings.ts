@@ -16,8 +16,8 @@ export interface FilmStrings {
 
 const common = {
   asuraItems: ['C#', '.NET', 'TypeScript', 'Next.js', 'SQL', 'Python'],
-  // fila del fondo (4) y fila de delante (4), de izquierda a derecha
-  thorRunes: ['C#', '.NET 10', 'ASP.NET CORE', 'EF CORE', 'NODE.JS', 'FASTENDPOINTS', 'FLUENTVALIDATION', 'FASTIFY'],
+  // fila del fondo (5) y fila de delante (4), de izquierda a derecha; las etiquetas largas, lejos de los bordes (móvil)
+  thorRunes: ['C#', 'ASP.NET CORE', 'FASTENDPOINTS', 'EF CORE', '.NET 10', 'NODE.JS', 'FLUENTVALIDATION', 'NESTJS', 'FASTIFY'],
   anubisPans: ['COMMANDS', 'QUERIES'],
   anubisDbs: [['SQL SERVER', 0], ['POSTGRESQL', 1], ['REDIS', 0], ['DATABRICKS', 1]],
   serviceNodes: ['REST', 'SOAP', 'KAFKA', 'OPENAPI', 'GEOTAB'],

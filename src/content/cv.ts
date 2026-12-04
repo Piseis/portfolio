@@ -34,8 +34,8 @@ export const CV = {
     {
       label: { es: 'Backend', en: 'Backend' },
       items: {
-        es: '.NET 10 / .NET Core, ASP.NET Core, EF Core, FastEndpoints, FluentValidation, .NET Framework, Node.js, Fastify, ASP.NET MVC (básico), ASP.NET Web Forms (básico)',
-        en: '.NET 10 / .NET Core, ASP.NET Core, EF Core, FastEndpoints, FluentValidation, .NET Framework, Node.js, Fastify, ASP.NET MVC (basic), ASP.NET Web Forms (basic)',
+        es: '.NET 10 / .NET Core, ASP.NET Core, EF Core, FastEndpoints, FluentValidation, .NET Framework, Node.js, NestJS, Fastify, ASP.NET MVC (básico), ASP.NET Web Forms (básico)',
+        en: '.NET 10 / .NET Core, ASP.NET Core, EF Core, FastEndpoints, FluentValidation, .NET Framework, Node.js, NestJS, Fastify, ASP.NET MVC (basic), ASP.NET Web Forms (basic)',
       },
     },
     { label: { es: 'Arquitectura', en: 'Architecture' }, items: { es: 'CQRS, vertical slice architecture, background workers', en: 'CQRS, vertical slice architecture, background workers' } },

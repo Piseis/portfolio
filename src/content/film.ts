@@ -124,8 +124,8 @@ export const CAPTIONS: Caption[] = [
         kind: 'body',
         mono: true,
         text: {
-          es: 'C# · .NET 10 · ASP.NET Core · EF Core · FastEndpoints · FluentValidation · Node.js · Fastify',
-          en: 'C# · .NET 10 · ASP.NET Core · EF Core · FastEndpoints · FluentValidation · Node.js · Fastify',
+          es: 'C# · .NET 10 · ASP.NET Core · EF Core · FastEndpoints · FluentValidation · Node.js · NestJS · Fastify',
+          en: 'C# · .NET 10 · ASP.NET Core · EF Core · FastEndpoints · FluentValidation · Node.js · NestJS · Fastify',
         },
         fx: 'rise',
         r: '0.228,0.243,0.315,0.33',
