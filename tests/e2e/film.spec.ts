@@ -112,6 +112,34 @@ test.describe('película', () => {
     await expect.poll(() => opacity(page.locator('.btns')), { timeout: 6000 }).toBeGreaterThan(0.95);
   });
 
+  test('menú «Secciones»: lleva la película a la sección elegida y la marca', async ({ page }) => {
+    await page.goto('/');
+    const menu = page.getByRole('navigation', { name: 'Secciones de la portada' });
+    await menu.getByText('Secciones').click();
+    await menu.getByRole('link', { name: 'Cloud y DevOps' }).click();
+    await expect(menu.getByRole('link', { name: 'Cloud y DevOps' })).toBeHidden(); // el menú se cierra
+    await expect.poll(() => opacity(page.getByText('Luz sobre la nube.')), { timeout: 8000 }).toBeGreaterThan(0.95);
+    await expect(page.getByRole('heading', { name: 'Luz sobre la nube.' })).toBeFocused();
+    await menu.getByText('Secciones').click();
+    await expect(menu.getByRole('link', { name: 'Cloud y DevOps' })).toHaveAttribute('aria-current', 'location');
+
+    await menu.getByRole('link', { name: 'Contacto' }).click();
+    await expect.poll(() => opacity(page.locator('.btns')), { timeout: 8000 }).toBeGreaterThan(0.95);
+  });
+
+  test('menú «Secciones»: con teclado se abre, se recorre y se cierra con Escape', async ({ page }) => {
+    await page.goto('/en/');
+    const summary = page.getByRole('navigation', { name: 'Home page sections' }).locator('summary');
+    await expect(summary).toHaveText('Sections');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'About me' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('link', { name: 'About me' })).toBeHidden();
+    await expect(summary).toBeFocused();
+  });
+
   test('movimiento reducido: sin desenfoque ni desplazamientos', async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
@@ -151,6 +179,14 @@ test.describe('sin JavaScript', () => {
     }
     await expect(page.locator('[data-scroll]')).toHaveCount(5);
     await expect(page.locator('#contact form')).toBeVisible();
+  });
+
+  test('el menú «Secciones» funciona con anclas normales', async ({ page }) => {
+    await page.goto('/');
+    await page.getByText('Secciones', { exact: true }).click();
+    await page.getByRole('link', { name: 'Trayectoria' }).click();
+    await expect(page).toHaveURL(/#sec-career$/);
+    await expect(page.getByRole('heading', { name: 'Trayectoria.' })).toBeInViewport();
   });
 });
 

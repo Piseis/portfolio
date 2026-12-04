@@ -4,9 +4,9 @@
  * dioses `p`; con `space: 'p'` se mide con el scroll real (pasillo de proyectos). Ver src/film/core/timeline.ts.
  * Fuente: docs/fixtures/deus-ex-code/ (brief y prototipo).
  */
-import type { Fx } from '../film/overlays';
+import { restingProgress, type Fx } from '../film/overlays';
 import type { Localized } from '../i18n/config';
-import { P1, P2 } from '../film/core/timeline';
+import { P1, P2, parseRange, unumap, type Range } from '../film/core/timeline';
 
 /** Rango medido con el scroll real, relativo al inicio (P1) o al final (P2) del pasillo. */
 const inCorridor = (a: number, b: number, c: number, d: number, fromEnd = false) =>
@@ -321,3 +321,27 @@ export const CONTACT_DESCRIBE: Localized = {
   es: 'Tormenta: Zeus alza el rayo y lo lanza desde la mano; en el impacto, con onda, chispas y grietas, aparece el nombre.',
   en: 'A storm: Zeus raises the lightning bolt and hurls it from his hand; on impact, with a shockwave, sparks and cracks, the name appears.',
 };
+
+/**
+ * Índice de la película (menú «Secciones»). `href`: ancla en el documento lineal (sin JS). Con JS,
+ * `at` es el scroll real `P` en el que la sección se ve del todo y `from`, el `P` en el que empieza
+ * (para marcar la sección actual). Se calcula desde los rangos del guion: si cambian, el menú los sigue.
+ */
+export interface Chapter { href: string; label: Localized; from: number; at: number }
+
+const toScroll = (x: Timed, pick: (r: Range) => number) => {
+  const v = pick(parseRange(x.r));
+  return x.space === 'p' ? v : unumap(v);
+};
+const start = (r: Range) => r[0];
+
+export const CHAPTERS: Chapter[] = [
+  ...CAPTIONS.map((c) => {
+    const kicker = c.items.find((it) => it.kind === 'kicker')!;
+    const heading = c.items.find((it) => it.kind === 'heading')!;
+    return { href: `#sec-${c.id}`, label: kicker.text, from: toScroll(kicker, start), at: toScroll(heading, restingProgress) };
+  }),
+  { href: '#projects-title', label: PROJECTS_INTRO.kicker.text, from: toScroll(PROJECTS_INTRO.kicker, start), at: toScroll(PROJECTS_INTRO.heading, restingProgress) },
+  // En el contacto, el momento en que ya están el nombre y los botones (no la frase de entrada).
+  { href: '#credits-title', label: CONTACT.kicker.text, from: toScroll(CONTACT.kicker, start), at: toScroll(CONTACT.links, restingProgress) },
+];

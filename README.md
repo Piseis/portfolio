@@ -44,6 +44,9 @@ src/components/Film.astro  el escenario: canvas (aria-hidden) + todo el texto en
 - **Accesibilidad**: todo el texto es HTML y cada sección describe en texto lo que muestra el canvas. Los
   textos se ocultan solo con opacidad (siguen en el árbol de accesibilidad). Al enfocar un botón con el
   teclado, la película salta a su momento. "Saltar al contacto" lleva al formulario.
+- **Menú «Secciones»** (HUD): lleva a cualquier sección (01–09) o al formulario. Con la película, salta al
+  momento en que se ve la sección, enfoca su titular y marca la actual (`aria-current`); sin JS, son anclas.
+  El índice (`CHAPTERS` en `src/content/film.ts`) se calcula desde los rangos del guion; la lógica, en `src/film/chapters.ts`.
   `prefers-reduced-motion`: sin grano, flotación, parpadeos ni desenfoque; todo avanza solo con el scroll.
 - **Sin JS** (o si el motor falla): la clase `film-on` no se pone y la portada es una página lineal con todo
   el contenido (perfil, stack, trayectoria, proyectos y contacto).
@@ -97,7 +100,7 @@ ContactForm.astro ──POST /api/contact/──▶ src/pages/api/contact.ts (pr
 | Quiero cambiar… | Archivo |
 |---|---|
 | Nombre, rol, ubicación, email público, GitHub, LinkedIn, URL, título SEO, acento | `src/config/site.ts` (placeholders: `grep -rn "\[TU" src`) |
-| Textos de la película, proyectos y cuándo aparece cada cosa | `src/content/film.ts` |
+| Textos de la película, proyectos, cuándo aparece cada cosa y el menú «Secciones» | `src/content/film.ts` |
 | Textos del canvas (etiquetas de los dioses) | `src/film/strings.ts` |
 | Contenido del CV en PDF | `src/content/cv.ts` (y regenerar con `scripts/cv-pdf.mjs`) |
 | Textos de interfaz (formulario, mensajes, navegación) | `src/i18n/ui.ts` |

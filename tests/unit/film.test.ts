@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CAPTIONS, CONTACT, PROJECTS, PROJECTS_INTRO, SECTION_LABELS, TITLES } from '../../src/content/film';
+import { CAPTIONS, CHAPTERS, CONTACT, PROJECTS, PROJECTS_INTRO, SECTION_LABELS, TITLES } from '../../src/content/film';
 import { createRng, easeOutBack, smootherstep } from '../../src/film/core/math';
 import { corridorEase, corridorVisibility, envelope, FQ, GOD_RANGES, P1, P2, parseRange, umap, unumap } from '../../src/film/core/timeline';
 import { overlayStyle, restingProgress } from '../../src/film/overlays';
 import { FILM_STRINGS } from '../../src/film/strings';
 import { buildWorld } from '../../src/film/world';
+import { activeChapter } from '../../src/film/chapters';
 import { LANGS } from '../../src/i18n/config';
 
 describe('math', () => {
@@ -129,5 +130,32 @@ describe('world', () => {
       expect(b.main.at(-1)![1]).toBeCloseTo(1);
       expect(b.branches).toHaveLength(4);
     }
+  });
+});
+
+describe('índice de secciones', () => {
+  it('nueve secciones en orden, cada una dentro de la película y visible en su destino', () => {
+    expect(CHAPTERS.map((c) => c.href)).toEqual([
+      ...CAPTIONS.map((c) => `#sec-${c.id}`),
+      '#projects-title',
+      '#credits-title',
+    ]);
+    for (const [i, c] of CHAPTERS.entries()) {
+      expect(c.from).toBeLessThan(c.at);
+      expect(c.at).toBeLessThanOrEqual(1);
+      if (i > 0) expect(c.from).toBeGreaterThan(CHAPTERS[i - 1]!.at);
+      // en su destino, la sección marcada es ella misma
+      expect(activeChapter(CHAPTERS.map((x) => x.from), c.at)).toBe(i);
+      for (const lang of LANGS) expect(c.label[lang]).toMatch(/^\d{2} — \S/);
+    }
+  });
+  it('proyectos cae en el pasillo y contacto después de él', () => {
+    const projects = CHAPTERS.at(-2)!, contact = CHAPTERS.at(-1)!;
+    expect(projects.at).toBeGreaterThan(P1);
+    expect(projects.at).toBeLessThan(P2);
+    expect(contact.at).toBeGreaterThan(P2);
+  });
+  it('antes de la primera sección no hay ninguna marcada', () => {
+    expect(activeChapter(CHAPTERS.map((x) => x.from), 0)).toBe(-1);
   });
 });

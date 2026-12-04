@@ -11,6 +11,8 @@ const UI = {
   switchLang: { es: 'English version', en: 'Versión en español' },
   navHome: { es: 'Inicio', en: 'Home' },
   navContact: { es: 'Contacto', en: 'Contact' },
+  navSections: { es: 'Secciones', en: 'Sections' },
+  navSectionsLabel: { es: 'Secciones de la portada', en: 'Home page sections' },
 
   contactTitle: { es: 'Hablemos', en: "Let's talk" },
   contactIntro: {

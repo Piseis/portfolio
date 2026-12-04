@@ -2,6 +2,7 @@
  * El motor: un único bucle requestAnimationFrame que lee el scroll una vez por fotograma, suaviza el
  * progreso y escribe textos, pergaminos y canvas. Se pausa con la pestaña oculta.
  */
+import { bindChapters } from './chapters';
 import { clamp01 } from './core/math';
 import { corridorEase, corridorVisibility, P1, P2, parseRange, progressFromScroll, umap, unumap } from './core/timeline';
 import { applyOverlays, collectOverlays, restingProgress } from './overlays';
@@ -74,6 +75,7 @@ export function startFilm({ root, canvas, lang, frozenP = null }: FilmOptions): 
 
     applyOverlays(overlays, p, P, reduce);
     if (bar) bar.style.transform = `scaleX(${P.toFixed(4)})`;
+    chapters?.update(P);
     if (W <= 0 || H <= 0) return;
 
     const t = reduce ? 0 : now;
@@ -127,17 +129,34 @@ export function startFilm({ root, canvas, lang, frozenP = null }: FilmOptions): 
   const onVisibility = () => (document.hidden ? stop() : start());
   document.addEventListener('visibilitychange', onVisibility);
 
-  // Teclado: al enfocar un enlace de la película, llevar el scroll al momento en que es visible.
-  const onFocus = (e: FocusEvent) => {
-    if (still) return;
-    const owner = (e.target as HTMLElement).closest<HTMLElement>('[data-r]');
-    if (!owner || !root.contains(owner)) return;
-    const rest = restingProgress(parseRange(owner.dataset.r));
-    const P = owner.dataset.space === 'p' ? rest : unumap(rest);
+  /** Lleva el scroll de la página al progreso real `P` de la película. */
+  const scrollToP = (P: number) => {
     const r = root.getBoundingClientRect();
     window.scrollTo({ top: window.scrollY + r.top + P * (r.height - vh), behavior: reduce ? 'auto' : 'smooth' });
   };
+
+  // Teclado: al enfocar un enlace de la película, llevar el scroll al momento en que es visible.
+  let jumping = false;
+  const onFocus = (e: FocusEvent) => {
+    if (still || jumping) return;
+    const owner = (e.target as HTMLElement).closest<HTMLElement>('[data-r]');
+    if (!owner || !root.contains(owner)) return;
+    const rest = restingProgress(parseRange(owner.dataset.r));
+    scrollToP(owner.dataset.space === 'p' ? rest : unumap(rest));
+  };
   root.addEventListener('focusin', onFocus);
+
+  // Menú «Secciones»: salto al momento de la sección y foco en su titular (sin que el foco mueva el scroll).
+  const chapters = bindChapters(root, (P, target) => {
+    if (still) return;
+    scrollToP(P);
+    jumping = true;
+    try {
+      target?.focus({ preventScroll: true });
+    } finally {
+      jumping = false;
+    }
+  });
 
   if (!document.hidden) start();
 
@@ -148,5 +167,6 @@ export function startFilm({ root, canvas, lang, frozenP = null }: FilmOptions): 
     motionQuery.removeEventListener('change', onMotion);
     document.removeEventListener('visibilitychange', onVisibility);
     root.removeEventListener('focusin', onFocus);
+    chapters?.destroy();
   };
 }
