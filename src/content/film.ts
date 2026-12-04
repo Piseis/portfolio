@@ -217,7 +217,7 @@ export const CAPTIONS: Caption[] = [
       {
         kind: 'job',
         company: { es: 'Avangenio', en: 'Avangenio' },
-        period: { es: 'sep – dic 2025', en: 'Sep – Dec 2025' },
+        period: { es: 'jul 2025 – actualidad', en: 'Jul 2025 – present' },
         text: { es: 'Frontend · Next.js, shadcn/ui, Tailwind', en: 'Frontend · Next.js, shadcn/ui, Tailwind' },
         fx: 'rise',
         r: '0.712,0.727,0.785,0.8',

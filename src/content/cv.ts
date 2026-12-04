@@ -104,7 +104,7 @@ export const CV = {
     {
       role: { es: 'Desarrollador Frontend', en: 'Frontend Developer' },
       company: { es: 'Avangenio', en: 'Avangenio' },
-      period: { es: 'sep. 2025 – dic. 2025', en: 'Sep 2025 – Dec 2025' },
+      period: { es: 'jul. 2025 – actualidad', en: 'Jul 2025 – Present' },
       bullets: {
         es: [
           'Construí el frontend en Next.js de una plataforma de contratación hotelera respaldada por una API REST en .NET, con React, TypeScript, shadcn/ui y Tailwind CSS.',
