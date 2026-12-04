@@ -71,7 +71,7 @@ test.describe('película', () => {
     const credits = page.locator('#credits');
     await expect(credits.getByRole('link', { name: 'Escríbeme' })).toHaveAttribute('href', 'mailto:josevilaseca103@gmail.com');
     await expect(credits.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Piseis');
-    await expect(credits.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/jose-vilaseca-15b738290/');
+    await expect(credits.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/jose-vilaseca/');
   });
 
   for (const [path, lang, label] of [['/?p=1', 'es', 'Descargar CV'], ['/en/?p=1', 'en', 'Download CV']] as const) {

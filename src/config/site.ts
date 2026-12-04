@@ -26,7 +26,7 @@ export const SITE = {
   /** email público (se muestra como alternativa al formulario). Personal, no el de un empleador. */
   email: 'josevilaseca103@gmail.com',
   github: 'https://github.com/Piseis',
-  linkedin: 'https://www.linkedin.com/in/jose-vilaseca-15b738290/',
+  linkedin: 'https://www.linkedin.com/in/jose-vilaseca/',
   location: { es: 'La Habana, Cuba', en: 'Havana, Cuba' } satisfies Localized,
 } as const;
 
