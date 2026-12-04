@@ -8,18 +8,19 @@ export interface FilmStrings {
   thorRunes: readonly string[];
   anubisPans: readonly [string, string];
   anubisDbs: ReadonlyArray<readonly [name: string, pan: 0 | 1]>;
-  hermesNodes: readonly string[];
+  /** servicios que enlaza Quetzalcóatl */
+  serviceNodes: readonly string[];
   raOrbit: readonly string[];
   cronosJobs: readonly string[];
 }
 
 const common = {
   asuraItems: ['C#', '.NET', 'TypeScript', 'Next.js', 'SQL', 'Python'],
-  // fila del fondo (4) y fila de delante (4), de izquierda a derecha
-  thorRunes: ['C#', '.NET 10', 'ASP.NET CORE', 'EF CORE', 'NODE.JS', 'FASTENDPOINTS', 'FLUENTVALIDATION', 'FASTIFY'],
+  // fila del fondo (5) y fila de delante (4), de izquierda a derecha; las etiquetas largas, lejos de los bordes (móvil)
+  thorRunes: ['C#', 'ASP.NET CORE', 'FASTENDPOINTS', 'EF CORE', '.NET 10', 'NODE.JS', 'FLUENTVALIDATION', 'NESTJS', 'FASTIFY'],
   anubisPans: ['COMMANDS', 'QUERIES'],
   anubisDbs: [['SQL SERVER', 0], ['POSTGRESQL', 1], ['REDIS', 0], ['DATABRICKS', 1]],
-  hermesNodes: ['REST', 'SOAP', 'KAFKA', 'OPENAPI', 'GEOTAB'],
+  serviceNodes: ['REST', 'SOAP', 'KAFKA', 'OPENAPI', 'GEOTAB'],
   raOrbit: ['AZURE BLOB', 'ENTRA ID', 'COGNITO', 'DOCKER', 'ASPIRE', 'OPENTELEMETRY'],
 } as const satisfies Omit<FilmStrings, 'cronosJobs'>;
 

@@ -4,7 +4,7 @@
  * (aria-hidden) y cada sección cuenta en texto lo que muestra. Sin JS (o si el motor falla) se ve como un
  * documento lineal: perfil, stack, trayectoria, proyectos y contacto.
  */
-import { CAPTIONS, CONTACT, CONTACT_DESCRIBE, PROJECTS, PROJECTS_INTRO, SECTION_LABELS, TITLES, type Timed } from '../content/film';
+import { CAPTIONS, CHAPTERS, CONTACT, CONTACT_DESCRIBE, PROJECTS, PROJECTS_INTRO, SECTION_LABELS, TITLES, type Timed } from '../content/film';
 import { SITE, emailHref, hrefOr } from '../config/site';
 import { otherLang, routes, type Lang } from '../i18n/config';
 import { useT } from '../i18n/ui';
@@ -22,6 +22,11 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
 <section class="film" data-film data-lang={lang} aria-label={t('filmLabel')}>
   <div class="stage">
     <canvas class="stage__canvas" aria-hidden="true"></canvas>
+    <canvas class="jump__canvas" data-jump-canvas aria-hidden="true" hidden></canvas>
+    <div class="jump__card" data-jump-card aria-hidden="true">
+      <span class="jump__num" data-jump-num></span>
+      <span class="jump__name" data-jump-name></span>
+    </div>
 
     <div class="hud">
       <div class="hud__left">
@@ -29,6 +34,34 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
         <a class="hud__lang" href={routes.home(alt)} hreflang={alt} lang={alt}>
           {alt.toUpperCase()}<span class="sr-only"> · {t('switchLang')}</span>
         </a>
+        <nav class="chapters" aria-label={t('navSectionsLabel')}>
+          <details data-chapters>
+            <summary>
+              <svg class="chapters__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+              <span class="chapters__label">{t('navSections')}</span>
+            </summary>
+            <ol class="chapters__list">
+              {
+                CHAPTERS.map((ch) => {
+                  const [num, name] = ch.label[lang].split(' — ');
+                  return (
+                    <li>
+                      <a href={ch.href} data-at={ch.at.toFixed(4)} data-land={ch.land.toFixed(4)} data-from={ch.from.toFixed(4)}>
+                        <span class="chapters__num" aria-hidden="true" data-num>{num}</span>
+                        <span data-name>{name ?? num}</span>
+                      </a>
+                    </li>
+                  );
+                })
+              }
+              <li class="chapters__form">
+                <a href="#contact">{t('contactTitle')}<span aria-hidden="true"> →</span></a>
+              </li>
+            </ol>
+          </details>
+        </nav>
       </div>
       <div class="labels" aria-hidden="true">
         {SECTION_LABELS.map((l) => <div {...timing(l)}>{l.text[lang]}</div>)}
@@ -51,7 +84,7 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
               case 'kicker':
                 return <p class="kicker" style={`color: ${c.color}`} {...timing(it)}>{it.text[lang]}</p>;
               case 'heading':
-                return <h2 id={`sec-${c.id}`} {...timing(it)}>{it.text[lang]}</h2>;
+                return <h2 id={`sec-${c.id}`} tabindex="-1" {...timing(it)}>{it.text[lang]}</h2>;
               case 'body':
                 return <p class:list={['body', { mono: it.mono }]} {...timing(it)}>{it.text[lang]}</p>;
               case 'job':
@@ -73,7 +106,7 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
     <section class="projects" aria-labelledby="projects-title">
       <div class="center projects__intro">
         <p class="kicker accent" {...timing(PROJECTS_INTRO.kicker)}>{PROJECTS_INTRO.kicker.text[lang]}</p>
-        <h2 id="projects-title" class="projects__title" {...timing(PROJECTS_INTRO.heading)}>{PROJECTS_INTRO.heading.text[lang]}</h2>
+        <h2 id="projects-title" tabindex="-1" class="projects__title" {...timing(PROJECTS_INTRO.heading)}>{PROJECTS_INTRO.heading.text[lang]}</h2>
       </div>
       <div class="proj">
         {
@@ -100,7 +133,7 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
       <p class="describe">{CONTACT_DESCRIBE[lang]}</p>
       <div class="center contact__intro">
         <p class="kicker" style="color: #A9C6F0; letter-spacing: 0.35em" {...timing(CONTACT.kicker)}>{CONTACT.kicker.text[lang]}</p>
-        <h2 id="credits-title" class="contact__line" {...timing(CONTACT.line)}>{CONTACT.line.text[lang]}</h2>
+        <h2 id="credits-title" tabindex="-1" class="contact__line" {...timing(CONTACT.line)}>{CONTACT.line.text[lang]}</h2>
       </div>
       <div class="name"><p class="name__text" {...timing(CONTACT.name)}>{SITE.fullName.toUpperCase()}</p></div>
       <div class="after">
@@ -125,14 +158,15 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
   import { DEFAULT_LANG, isLang } from '../i18n/config';
 
   const root = document.querySelector<HTMLElement>('[data-film]');
-  const canvas = root?.querySelector<HTMLCanvasElement>('canvas');
+  const canvas = root?.querySelector<HTMLCanvasElement>('.stage__canvas');
+  const jumpCanvas = root?.querySelector<HTMLCanvasElement>('[data-jump-canvas]');
   if (root && canvas && document.documentElement.classList.contains('film-on')) {
     // ?p=0.42 congela la película en ese punto del scroll (capturas y depuración).
     const raw = new URLSearchParams(location.search).get('p');
     const frozen = raw != null && raw !== '' && !Number.isNaN(Number(raw)) ? Math.min(1, Math.max(0, Number(raw))) : null;
     const lang = isLang(root.dataset.lang) ? root.dataset.lang : DEFAULT_LANG;
     try {
-      startFilm({ root, canvas, lang, frozenP: frozen });
+      startFilm({ root, canvas, jumpCanvas, lang, frozenP: frozen });
     } catch (err) {
       console.error('[film] no se pudo iniciar, se muestra la versión en texto', err);
       document.documentElement.classList.remove('film-on');
@@ -154,6 +188,8 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
     padding-block: 24px 72px;
   }
   .stage__canvas,
+  .jump__canvas,
+  .jump__card,
   .labels,
   .hint,
   .progress,
@@ -185,6 +221,121 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
     padding: 5px 9px;
     border: 1px solid var(--border-strong);
     border-radius: 999px;
+  }
+  /* Menú «Secciones» */
+  .chapters {
+    position: relative;
+  }
+  .chapters summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 5px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .chapters summary::-webkit-details-marker {
+    display: none;
+  }
+  .chapters summary:hover,
+  .chapters details[open] summary {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .chapters__list {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 5;
+    min-width: 260px;
+    max-height: min(70vh, 560px);
+    overflow-y: auto;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    background: rgba(5, 6, 8, 0.94);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+  }
+  .chapters__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .chapters__list a:hover,
+  .chapters__list a:focus-visible {
+    background: rgba(232, 176, 74, 0.1);
+    color: var(--accent);
+  }
+  .chapters__list a[aria-current] {
+    color: var(--accent);
+  }
+  .chapters__list a[aria-current]::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-left: auto;
+    align-self: center;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .chapters__num {
+    min-width: 2ch;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .chapters__form {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+  .chapters__form a {
+    font-family: var(--font-sans);
+    letter-spacing: 0.02em;
+    font-size: 14px;
+  }
+  @media (max-width: 599px) {
+    .chapters__list {
+      left: auto;
+      right: 0;
+      min-width: 0;
+      width: min(280px, 100vw - 40px);
+    }
+  }
+  @media (max-width: 420px) {
+    .chapters summary {
+      padding: 6px 9px;
+    }
+    /* solo icono, pero el botón conserva su nombre para lectores de pantalla */
+    .chapters__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
   .hud__lang:hover {
     color: var(--accent);
@@ -490,7 +641,45 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
     height: 7.5%;
     min-height: 48px;
     padding: 0 var(--gutter);
-    z-index: 3;
+    z-index: 5;
+  }
+  /* Salto entre secciones: lienzo del efecto y cartela del capítulo, encima de los textos (no del HUD). */
+  :global(.film-on) .jump__canvas:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+  }
+  :global(.film-on) .jump__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    padding: 0 24px;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .jump__num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+  }
+  .jump__name {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 4.4vw, 60px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #f6eedc;
+    text-shadow: 0 0 28px rgba(0, 0, 0, 0.9), 0 0 2px #000;
   }
   :global(.film-on) .labels {
     display: block;

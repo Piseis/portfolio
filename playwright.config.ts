@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4331;
+/** Puerto del servidor de los tests (E2E_PORT para correr dos copias del repo a la vez). */
+const PORT = Number(process.env.E2E_PORT ?? 4331);
 
 // `astro preview` no funciona con el adaptador de Vercel: los tests corren contra `astro dev`, donde
 // /api/contact se ejecuta de verdad y, sin RESEND_API_KEY, simula el envío (lo muestra en la consola).

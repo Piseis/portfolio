@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CAPTIONS, CONTACT, PROJECTS, PROJECTS_INTRO, SECTION_LABELS, TITLES } from '../../src/content/film';
+import { CAPTIONS, CHAPTERS, CONTACT, PROJECTS, PROJECTS_INTRO, SECTION_LABELS, TITLES } from '../../src/content/film';
 import { createRng, easeOutBack, smootherstep } from '../../src/film/core/math';
 import { corridorEase, corridorVisibility, envelope, FQ, GOD_RANGES, P1, P2, parseRange, umap, unumap } from '../../src/film/core/timeline';
 import { overlayStyle, restingProgress } from '../../src/film/overlays';
 import { FILM_STRINGS } from '../../src/film/strings';
 import { buildWorld } from '../../src/film/world';
+import { activeChapter } from '../../src/film/chapters';
+import { cardAt, coverAt, SNAP_AT } from '../../src/film/jump';
+import { trail } from '../../src/film/jumps/hermes';
 import { LANGS } from '../../src/i18n/config';
 
 describe('math', () => {
@@ -129,5 +132,58 @@ describe('world', () => {
       expect(b.main.at(-1)![1]).toBeCloseTo(1);
       expect(b.branches).toHaveLength(4);
     }
+  });
+});
+
+describe('índice de secciones', () => {
+  it('nueve secciones en orden, cada una dentro de la película y visible en su destino', () => {
+    expect(CHAPTERS.map((c) => c.href)).toEqual([
+      ...CAPTIONS.map((c) => `#sec-${c.id}`),
+      '#projects-title',
+      '#credits-title',
+    ]);
+    for (const [i, c] of CHAPTERS.entries()) {
+      expect(c.from).toBeLessThan(c.at);
+      expect(c.land).toBeGreaterThanOrEqual(c.from);
+      expect(c.land).toBeLessThan(c.at);
+      expect(c.at).toBeLessThanOrEqual(1);
+      if (i > 0) expect(c.from).toBeGreaterThan(CHAPTERS[i - 1]!.at);
+      // en su destino, la sección marcada es ella misma
+      expect(activeChapter(CHAPTERS.map((x) => x.from), c.at)).toBe(i);
+      for (const lang of LANGS) expect(c.label[lang]).toMatch(/^\d{2} — \S/);
+    }
+  });
+  it('proyectos cae en el pasillo y contacto después de él', () => {
+    const projects = CHAPTERS.at(-2)!, contact = CHAPTERS.at(-1)!;
+    expect(projects.at).toBeGreaterThan(P1);
+    expect(projects.at).toBeLessThan(P2);
+    expect(contact.at).toBeGreaterThan(P2);
+  });
+  it('antes de la primera sección no hay ninguna marcada', () => {
+    expect(activeChapter(CHAPTERS.map((x) => x.from), 0)).toBe(-1);
+  });
+});
+
+describe('salto entre secciones', () => {
+  it('la pantalla está tapada del todo cuando se salta, y destapada al principio y al final', () => {
+    expect(coverAt(0)).toBe(0);
+    expect(coverAt(SNAP_AT)).toBe(1);
+    expect(coverAt(1)).toBe(0);
+  });
+  it('la cartela solo se ve alrededor del salto', () => {
+    expect(cardAt(0)).toBe(0);
+    expect(cardAt(SNAP_AT + 0.1)).toBe(1);
+    expect(cardAt(1)).toBe(0);
+  });
+});
+
+describe('estela de Hermes', () => {
+  it('tapa toda la pantalla alrededor del salto y la deja libre al final', () => {
+    for (const k of [SNAP_AT - 0.08, SNAP_AT, SNAP_AT + 0.1]) {
+      const { head, tail } = trail(k);
+      expect(head).toBeGreaterThan(1);
+      expect(tail).toBeLessThan(0);
+    }
+    expect(trail(1).tail).toBeGreaterThan(1);
   });
 });

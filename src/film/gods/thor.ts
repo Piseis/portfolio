@@ -102,7 +102,7 @@ const GLYPHS: ReadonlyArray<ReadonlyArray<readonly [number, number, number, numb
 
 /** Huecos en el suelo, delante de Thor: fila del fondo (más pequeña) y fila de delante. [x, y, escala] */
 const SLOTS: ReadonlyArray<readonly [number, number, number]> = [
-  [-240, 244, 0.82], [-80, 244, 0.82], [80, 244, 0.82], [240, 244, 0.82],
+  [-280, 244, 0.82], [-140, 244, 0.82], [0, 244, 0.82], [140, 244, 0.82], [280, 244, 0.82],
   [-275, 318, 1], [-100, 318, 1], [100, 318, 1], [275, 318, 1],
 ];
 

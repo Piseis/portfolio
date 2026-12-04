@@ -15,7 +15,7 @@ test.describe('película', () => {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto('/');
     await expect(page.locator('html')).toHaveClass(/film-on/);
-    await expect(page.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
+    for (const c of await page.locator('canvas').all()) await expect(c).toHaveAttribute('aria-hidden', 'true');
     await expect.poll(() => opacity(page.getByRole('heading', { level: 1 }))).toBeGreaterThan(0.95);
     await page.waitForTimeout(300);
     expect(errors).toEqual([]);
@@ -112,6 +112,54 @@ test.describe('película', () => {
     await expect.poll(() => opacity(page.locator('.btns')), { timeout: 6000 }).toBeGreaterThan(0.95);
   });
 
+  test('menú «Secciones»: lleva la película a la sección elegida y la marca', async ({ page }) => {
+    await page.goto('/');
+    const menu = page.getByRole('navigation', { name: 'Secciones de la portada' });
+    await menu.getByText('Secciones').click();
+    await menu.getByRole('link', { name: 'Cloud y DevOps' }).click();
+    await expect(menu.getByRole('link', { name: 'Cloud y DevOps' })).toBeHidden(); // el menú se cierra
+    await expect.poll(() => opacity(page.getByText('Luz sobre la nube.')), { timeout: 8000 }).toBeGreaterThan(0.95);
+    await expect(page.getByRole('heading', { name: 'Luz sobre la nube.' })).toBeFocused();
+    await menu.getByText('Secciones').click();
+    await expect(menu.getByRole('link', { name: 'Cloud y DevOps' })).toHaveAttribute('aria-current', 'location');
+
+    await menu.getByRole('link', { name: 'Contacto' }).click();
+    await expect.poll(() => opacity(page.locator('.btns')), { timeout: 8000 }).toBeGreaterThan(0.95);
+  });
+
+  test('menú «Secciones»: el salto no recorre las secciones intermedias', async ({ page }) => {
+    await page.goto('/');
+    const menu = page.getByRole('navigation', { name: 'Secciones de la portada' });
+    await menu.locator('summary').click();
+    // muestrea la opacidad de una sección intermedia (Backend) durante todo el salto a Trayectoria
+    const sampling = page.evaluate(() => new Promise<number>((done) => {
+      const h = [...document.querySelectorAll('h2')].find((e) => e.textContent === 'Un backend que golpea fuerte.')!;
+      let max = 0;
+      const t0 = performance.now();
+      const tick = () => {
+        max = Math.max(max, Number(getComputedStyle(h).opacity));
+        if (performance.now() - t0 < 2500) requestAnimationFrame(tick); else done(max);
+      };
+      requestAnimationFrame(tick);
+    }));
+    await menu.getByRole('link', { name: 'Trayectoria' }).click();
+    expect(await sampling).toBeLessThan(0.05);
+    await expect.poll(() => opacity(page.getByText('Trayectoria.', { exact: true }))).toBeGreaterThan(0.95);
+  });
+
+  test('menú «Secciones»: con teclado se abre, se recorre y se cierra con Escape', async ({ page }) => {
+    await page.goto('/en/');
+    const summary = page.getByRole('navigation', { name: 'Home page sections' }).locator('summary');
+    await expect(summary).toHaveText('Sections');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'About me' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('link', { name: 'About me' })).toBeHidden();
+    await expect(summary).toBeFocused();
+  });
+
   test('movimiento reducido: sin desenfoque ni desplazamientos', async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
@@ -151,6 +199,14 @@ test.describe('sin JavaScript', () => {
     }
     await expect(page.locator('[data-scroll]')).toHaveCount(5);
     await expect(page.locator('#contact form')).toBeVisible();
+  });
+
+  test('el menú «Secciones» funciona con anclas normales', async ({ page }) => {
+    await page.goto('/');
+    await page.getByText('Secciones', { exact: true }).click();
+    await page.getByRole('link', { name: 'Trayectoria' }).click();
+    await expect(page).toHaveURL(/#sec-career$/);
+    await expect(page.getByRole('heading', { name: 'Trayectoria.' })).toBeInViewport();
   });
 });
 

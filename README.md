@@ -1,7 +1,7 @@
 # Deus Ex Code — portfolio v2 de José Carlos Vilaseca
 
 Portfolio como **película controlada por scroll** con dioses dibujados en canvas (Asura, Thor, Anubis,
-Hermes, Ra, Cronos y Zeus), un pasillo de proyectos con pergaminos y, debajo, un **formulario de contacto
+Quetzalcóatl, Ra, Cronos y Zeus), un pasillo de proyectos con pergaminos y, debajo, un **formulario de contacto
 que envía correo** con Resend desde una función de Vercel. Bilingüe: español en `/`, inglés en `/en/`.
 
 Diseño de referencia: `docs/fixtures/deus-ex-code/` (brief y prototipo; no versionado).
@@ -31,7 +31,7 @@ src/film/
   core/math.ts       easing (smoothstep, smootherstep, easeOutBack…), generador con semilla
   render/rig.ts      "rig" orgánico: extremidades con perfil muscular (Catmull-Rom → bézier), manos, pies, torso, cabezas; silueta a contraluz
   render/fx.ts       halos, ojos, niebla, orbes, brasas, chispas
-  gods/*.ts          un dios por archivo (asura, thor, anubis, hermes, ra, cronos, zeus)
+  gods/*.ts          un dios por archivo (asura, thor, anubis, quetzalcoatl, ra, cronos, zeus); hermes.ts es el corredor del salto
   scenes/            opening (estrellas y anillo), gods (composición por capa), corridor (pasillo), scrolls (pergaminos HTML),
                      storm (Zeus y el rayo), cinema (bandas, viñeta, grano), layer (lienzo fuera de pantalla)
   world.ts           estrellas, polvo, nubes, lluvia, esquirlas, grietas y rayos (semilla fija: siempre iguales)
@@ -44,13 +44,23 @@ src/components/Film.astro  el escenario: canvas (aria-hidden) + todo el texto en
 - **Accesibilidad**: todo el texto es HTML y cada sección describe en texto lo que muestra el canvas. Los
   textos se ocultan solo con opacidad (siguen en el árbol de accesibilidad). Al enfocar un botón con el
   teclado, la película salta a su momento. "Saltar al contacto" lleva al formulario.
+- **Menú «Secciones»** (HUD): lleva a cualquier sección (01–09) o al formulario. Con la película, salta al
+  momento en que se ve la sección, enfoca su titular y marca la actual (`aria-current`); sin JS, son anclas.
+  El índice (`CHAPTERS` en `src/content/film.ts`) se calcula desde los rangos del guion; la lógica, en `src/film/chapters.ts`.
+- **Salto entre secciones** (`src/film/jump.ts`): no se recorre la película hasta el destino. Hermes cruza la
+  pantalla (`src/film/jumps/hermes.ts`; hacia la derecha si se avanza, hacia la izquierda si se retrocede) y su
+  estela la tapa; con ella tapada se salta justo antes de la sección, con la cartela del capítulo, y al
+  barrerse la estela se ve entrar la sección. Con movimiento reducido, fundido corto.
   `prefers-reduced-motion`: sin grano, flotación, parpadeos ni desenfoque; todo avanza solo con el scroll.
 - **Sin JS** (o si el motor falla): la clase `film-on` no se pone y la portada es una página lineal con todo
   el contenido (perfil, stack, trayectoria, proyectos y contacto).
 - **Móvil (< 900 px)**: dioses arriba, textos abajo en cajas tipo subtítulo; pergaminos al 86 % del ancho.
 - **Cambios respecto al prototipo**: rol con Next.js en lugar de React; email personal (placeholder) en lugar
   del de Avangenio, y el botón "Escríbeme" lleva al formulario mientras no haya email; antetítulo de los
-  pergaminos en `#7A4E10` (el `#8A5A16` original no llegaba a contraste AA sobre el papel).
+  pergaminos en `#7A4E10` (el `#8A5A16` original no llegaba a contraste AA sobre el papel); el dios de la
+  sección 05 es Quetzalcóatl (`src/film/gods/quetzalcoatl.ts`, color `#6FE0C0`) en lugar de Hermes, que ahora solo
+  aparece en el salto entre secciones, con las alas de los talones más grandes y en abanico de plumas
+  (`HERMES_WINGS` en `src/film/gods/hermes.ts`).
 
 ## CV en PDF
 
@@ -97,7 +107,7 @@ ContactForm.astro ──POST /api/contact/──▶ src/pages/api/contact.ts (pr
 | Quiero cambiar… | Archivo |
 |---|---|
 | Nombre, rol, ubicación, email público, GitHub, LinkedIn, URL, título SEO, acento | `src/config/site.ts` (placeholders: `grep -rn "\[TU" src`) |
-| Textos de la película, proyectos y cuándo aparece cada cosa | `src/content/film.ts` |
+| Textos de la película, proyectos, cuándo aparece cada cosa y el menú «Secciones» | `src/content/film.ts` |
 | Textos del canvas (etiquetas de los dioses) | `src/film/strings.ts` |
 | Contenido del CV en PDF | `src/content/cv.ts` (y regenerar con `scripts/cv-pdf.mjs`) |
 | Textos de interfaz (formulario, mensajes, navegación) | `src/i18n/ui.ts` |

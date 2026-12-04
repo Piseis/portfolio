@@ -4,9 +4,9 @@
  * dioses `p`; con `space: 'p'` se mide con el scroll real (pasillo de proyectos). Ver src/film/core/timeline.ts.
  * Fuente: docs/fixtures/deus-ex-code/ (brief y prototipo).
  */
-import type { Fx } from '../film/overlays';
+import { restingProgress, type Fx } from '../film/overlays';
 import type { Localized } from '../i18n/config';
-import { P1, P2 } from '../film/core/timeline';
+import { P1, P2, parseRange, unumap, ZEUS, type Range } from '../film/core/timeline';
 
 /** Rango medido con el scroll real, relativo al inicio (P1) o al final (P2) del pasillo. */
 const inCorridor = (a: number, b: number, c: number, d: number, fromEnd = false) =>
@@ -124,8 +124,8 @@ export const CAPTIONS: Caption[] = [
         kind: 'body',
         mono: true,
         text: {
-          es: 'C# · .NET 10 · ASP.NET Core · EF Core · FastEndpoints · FluentValidation · Node.js · Fastify',
-          en: 'C# · .NET 10 · ASP.NET Core · EF Core · FastEndpoints · FluentValidation · Node.js · Fastify',
+          es: 'C# · .NET 10 · ASP.NET Core · EF Core · FastEndpoints · FluentValidation · Node.js · NestJS · Fastify',
+          en: 'C# · .NET 10 · ASP.NET Core · EF Core · FastEndpoints · FluentValidation · Node.js · NestJS · Fastify',
         },
         fx: 'rise',
         r: '0.228,0.243,0.315,0.33',
@@ -155,10 +155,10 @@ export const CAPTIONS: Caption[] = [
   },
   {
     id: 'services',
-    color: '#9FD2FF',
+    color: '#6FE0C0',
     describe: {
-      es: 'Hermes corre entre columnas y lanza mensajes de luz a cinco nodos: REST, SOAP, Kafka, OpenAPI y Geotab.',
-      en: 'Hermes runs between columns and throws messages of light to five nodes: REST, SOAP, Kafka, OpenAPI and Geotab.',
+      es: 'Quetzalcóatl, la serpiente emplumada, sale de la tierra y atraviesa cinco anillos que se encienden a su paso: REST, SOAP, Kafka, OpenAPI y Geotab. Su cuerpo los une y lo recorren mensajes de luz.',
+      en: 'Quetzalcóatl, the feathered serpent, rises from the earth and threads through five rings that light up as it passes: REST, SOAP, Kafka, OpenAPI and Geotab. Its body links them and messages of light run along it.',
     },
     items: [
       { kind: 'kicker', text: { es: '05 — SERVICIOS E INTEGRACIONES', en: '05 — SERVICES & INTEGRATIONS' }, fx: 'rise', r: '0.45,0.465,0.535,0.55' },
@@ -321,3 +321,32 @@ export const CONTACT_DESCRIBE: Localized = {
   es: 'Tormenta: Zeus alza el rayo y lo lanza desde la mano; en el impacto, con onda, chispas y grietas, aparece el nombre.',
   en: 'A storm: Zeus raises the lightning bolt and hurls it from his hand; on impact, with a shockwave, sparks and cracks, the name appears.',
 };
+
+/**
+ * Índice de la película (menú «Secciones»). `href`: ancla en el documento lineal (sin JS). Con JS, todo
+ * en scroll real `P`: `from`, donde empieza la sección (para marcar la actual); `land`, donde aterriza el
+ * salto (la sección aún no ha entrado, para verla entrar); `at`, donde se ve del todo. Se calcula desde
+ * los rangos del guion: si cambian, el menú los sigue.
+ */
+export interface Chapter { href: string; label: Localized; from: number; land: number; at: number }
+
+const toScroll = (x: Timed, pick: (r: Range) => number) => {
+  const v = pick(parseRange(x.r));
+  return x.space === 'p' ? v : unumap(v);
+};
+const start = (r: Range) => r[0];
+
+export const CHAPTERS: Chapter[] = [
+  ...CAPTIONS.map((c) => {
+    const kicker = c.items.find((it) => it.kind === 'kicker')!;
+    const heading = c.items.find((it) => it.kind === 'heading')!;
+    const from = toScroll(kicker, start);
+    return { href: `#sec-${c.id}`, label: kicker.text, from, land: from, at: toScroll(heading, restingProgress) };
+  }),
+  (() => {
+    const from = toScroll(PROJECTS_INTRO.kicker, start);
+    return { href: '#projects-title', label: PROJECTS_INTRO.kicker.text, from, land: from, at: toScroll(PROJECTS_INTRO.heading, restingProgress) };
+  })(),
+  // Contacto: aterriza justo antes del impacto del rayo y llega a cuando ya están el nombre y los botones.
+  { href: '#credits-title', label: CONTACT.kicker.text, from: toScroll(CONTACT.kicker, start), land: unumap(ZEUS.hit - 0.012), at: toScroll(CONTACT.links, restingProgress) },
+];
