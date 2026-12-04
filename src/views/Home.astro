@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Film from '../components/Film.astro';
+import { routes, type Lang } from '../i18n/config';
+import { useT } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<Base lang={lang} alternates={{ es: routes.home('es'), en: routes.home('en') }} film skip={{ href: '#contact', label: t('skipToContact') }}>
+  <Film lang={lang} />
+
+  <section class="contact container" id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">{t('contactTitle')}</h2>
+    <p class="muted intro">{t('contactIntro')}</p>
+    <ContactForm lang={lang} />
+  </section>
+</Base>
+
+<style>
+  .contact {
+    padding-block: 96px;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4vw, 52px);
+    letter-spacing: 0.02em;
+  }
+  .intro {
+    margin: 0 0 32px;
+    font-size: 19px;
+    max-width: 60ch;
+  }
+</style>

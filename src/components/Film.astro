@@ -1,0 +1,645 @@
+---
+/**
+ * "Deus Ex Code": la película controlada por scroll. Todo el texto es HTML; el canvas es decorativo
+ * (aria-hidden) y cada sección cuenta en texto lo que muestra. Sin JS (o si el motor falla) se ve como un
+ * documento lineal: perfil, stack, trayectoria, proyectos y contacto.
+ */
+import { CAPTIONS, CONTACT, CONTACT_DESCRIBE, PROJECTS, PROJECTS_INTRO, SECTION_LABELS, TITLES, type Timed } from '../content/film';
+import { SITE, emailHref, hrefOr } from '../config/site';
+import { otherLang, routes, type Lang } from '../i18n/config';
+import { useT } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+const alt = otherLang(lang);
+const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 'data-space': x.space } : {}) });
+---
+
+<section class="film" data-film data-lang={lang} aria-label={t('filmLabel')}>
+  <div class="stage">
+    <canvas class="stage__canvas" aria-hidden="true"></canvas>
+
+    <div class="hud">
+      <div class="hud__left">
+        <a class="logo" href="#top">J · C · VILASECA<span class="sr-only">, {t('backToTop')}</span></a>
+        <a class="hud__lang" href={routes.home(alt)} hreflang={alt} lang={alt}>
+          {alt.toUpperCase()}<span class="sr-only"> · {t('switchLang')}</span>
+        </a>
+      </div>
+      <div class="labels" aria-hidden="true">
+        {SECTION_LABELS.map((l) => <div {...timing(l)}>{l.text[lang]}</div>)}
+      </div>
+    </div>
+
+    <header class="center titles" id="top">
+      <p class="kicker author" {...timing(TITLES.author)}>{TITLES.author.text[lang]}</p>
+      <h1 class="title" {...timing(TITLES.title)}>{TITLES.title.text[lang]}</h1>
+      <p class="tagline" {...timing(TITLES.tagline)}>{TITLES.tagline.text[lang]}</p>
+    </header>
+    <p class="kicker hint" aria-hidden="true" {...timing(TITLES.hint)}>{TITLES.hint.text[lang]}</p>
+
+    {
+      CAPTIONS.map((c) => (
+        <section class="cap" style={c.gap ? `gap: ${c.gap}px` : undefined} aria-labelledby={`sec-${c.id}`}>
+          <p class="describe">{c.describe[lang]}</p>
+          {c.items.map((it) => {
+            switch (it.kind) {
+              case 'kicker':
+                return <p class="kicker" style={`color: ${c.color}`} {...timing(it)}>{it.text[lang]}</p>;
+              case 'heading':
+                return <h2 id={`sec-${c.id}`} {...timing(it)}>{it.text[lang]}</h2>;
+              case 'body':
+                return <p class:list={['body', { mono: it.mono }]} {...timing(it)}>{it.text[lang]}</p>;
+              case 'job':
+                return (
+                  <div class="job" {...timing(it)}>
+                    <h3>
+                      {it.company[lang]}
+                      {it.period && <small> {it.period[lang]}</small>}
+                    </h3>
+                    <p>{it.text[lang]}</p>
+                  </div>
+                );
+            }
+          })}
+        </section>
+      ))
+    }
+
+    <section class="projects" aria-labelledby="projects-title">
+      <div class="center projects__intro">
+        <p class="kicker accent" {...timing(PROJECTS_INTRO.kicker)}>{PROJECTS_INTRO.kicker.text[lang]}</p>
+        <h2 id="projects-title" class="projects__title" {...timing(PROJECTS_INTRO.heading)}>{PROJECTS_INTRO.heading.text[lang]}</h2>
+      </div>
+      <div class="proj">
+        {
+          PROJECTS.map((pr, i) => (
+            <article class="pcard" data-scroll aria-labelledby={`project-${i + 1}`}>
+              <div class="spark" data-spark aria-hidden="true" />
+              <div class="rod top" aria-hidden="true" />
+              <div class="paper">
+                <p class="k" data-ink>{String(i + 1).padStart(2, '0')} · {pr.company[lang]}</p>
+                <h3 id={`project-${i + 1}`} data-ink>{pr.title[lang]}</h3>
+                <p data-ink>{pr.text[lang]}</p>
+                <ul class="chips" aria-label="Stack">
+                  {pr.stack.map((s) => <li data-ink>{s}</li>)}
+                </ul>
+              </div>
+              <div class="rod bot" aria-hidden="true" />
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="contact-film" id="credits" aria-labelledby="credits-title">
+      <p class="describe">{CONTACT_DESCRIBE[lang]}</p>
+      <div class="center contact__intro">
+        <p class="kicker" style="color: #A9C6F0; letter-spacing: 0.35em" {...timing(CONTACT.kicker)}>{CONTACT.kicker.text[lang]}</p>
+        <h2 id="credits-title" class="contact__line" {...timing(CONTACT.line)}>{CONTACT.line.text[lang]}</h2>
+      </div>
+      <div class="name"><p class="name__text" {...timing(CONTACT.name)}>{SITE.fullName.toUpperCase()}</p></div>
+      <div class="after">
+        <p class="after__about" {...timing(CONTACT.about)}>{SITE.role[lang]} · {SITE.location[lang]}</p>
+        <div class="btns" {...timing(CONTACT.links)}>
+          <a class="btn btn--primary" href={emailHref()}>{t('writeToMe')}</a>
+          <a class="btn" href={hrefOr(SITE.github)}>GitHub</a>
+          <a class="btn" href={hrefOr(SITE.linkedin)}>LinkedIn</a>
+          <a class="btn" href={routes.cvPdf(lang)} download={`CV-Jose-Carlos-Vilaseca-${lang.toUpperCase()}.pdf`} hreflang={lang} type="application/pdf">
+            {t('downloadCv')}<span class="sr-only"> (PDF)</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="progress" aria-hidden="true"><div data-progress></div></div>
+  </div>
+</section>
+
+<script>
+  import { startFilm } from '../film/engine';
+  import { DEFAULT_LANG, isLang } from '../i18n/config';
+
+  const root = document.querySelector<HTMLElement>('[data-film]');
+  const canvas = root?.querySelector<HTMLCanvasElement>('canvas');
+  if (root && canvas && document.documentElement.classList.contains('film-on')) {
+    // ?p=0.42 congela la película en ese punto del scroll (capturas y depuración).
+    const raw = new URLSearchParams(location.search).get('p');
+    const frozen = raw != null && raw !== '' && !Number.isNaN(Number(raw)) ? Math.min(1, Math.max(0, Number(raw))) : null;
+    const lang = isLang(root.dataset.lang) ? root.dataset.lang : DEFAULT_LANG;
+    try {
+      startFilm({ root, canvas, lang, frozenP: frozen });
+    } catch (err) {
+      console.error('[film] no se pudo iniciar, se muestra la versión en texto', err);
+      document.documentElement.classList.remove('film-on');
+    }
+  }
+</script>
+
+<style>
+  /* ================= Versión lineal (sin JS o si el motor falla) ================= */
+  .film {
+    position: relative;
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+    width: min(760px, 100% - 2 * var(--gutter));
+    margin-inline: auto;
+    padding-block: 24px 72px;
+  }
+  .stage__canvas,
+  .labels,
+  .hint,
+  .progress,
+  .spark,
+  .rod {
+    display: none;
+  }
+  .hud,
+  .hud__left {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .hud__lang {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+  }
+  .hud__lang:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+  }
+  /* line-height: normal donde el prototipo no la fija, para que los bloques midan lo mismo. */
+  .kicker {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 13px;
+    line-height: normal;
+    letter-spacing: 0.2em;
+  }
+  .author {
+    color: var(--muted);
+    letter-spacing: 0.35em;
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 8.6vw, 136px);
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    text-shadow: 0 0 40px rgba(232, 176, 74, 0.35);
+    white-space: nowrap;
+  }
+  .tagline {
+    margin: 0;
+    line-height: normal;
+    font-size: 19px;
+    color: var(--muted);
+  }
+  .describe {
+    margin: 0 0 8px;
+    font-style: italic;
+    color: var(--muted);
+  }
+  .cap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .cap h2,
+  .projects__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(30px, 3.5vw, 54px);
+    line-height: 1.08;
+    font-weight: 700;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.8);
+  }
+  .projects__title {
+    font-size: clamp(34px, 5vw, 72px);
+    line-height: normal;
+    text-shadow: 0 2px 24px #000;
+  }
+  .body {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--muted);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+  }
+  .body.mono {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .job {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .job h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: normal;
+  }
+  .job small {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .job p {
+    margin: 0;
+    font-size: 15px;
+    line-height: normal;
+    color: var(--muted);
+  }
+
+  .projects {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .proj {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  /* Pergamino */
+  .pcard {
+    position: relative;
+    width: min(600px, 86vw);
+    margin-inline: auto;
+    padding: 16px 0;
+    --u: 1;
+  }
+  .rod {
+    position: absolute;
+    left: -22px;
+    right: -22px;
+    height: 16px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #f3cf7e 0%, #c8902e 45%, #6e4b16 100%);
+    box-shadow: 0 0 18px rgba(232, 176, 74, 0.55), 0 4px 10px rgba(0, 0, 0, 0.6);
+    z-index: 2;
+  }
+  .rod::before,
+  .rod::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffe6a8, #b07a22 60%, #5a3c10);
+    box-shadow: 0 0 12px rgba(232, 176, 74, 0.7);
+  }
+  .rod::before {
+    left: -12px;
+  }
+  .rod::after {
+    right: -12px;
+  }
+  .rod.top {
+    top: 0;
+  }
+  .rod.bot {
+    top: calc(var(--u) * (100% - 16px));
+  }
+  .paper {
+    position: relative;
+    padding: 26px 30px 24px;
+    background: #e8dabb;
+    color: #2a1e10;
+    box-shadow: inset 0 0 50px rgba(110, 70, 20, 0.45), inset 0 0 4px rgba(110, 70, 20, 0.6);
+    clip-path: inset(0 0 calc((1 - var(--u)) * 100%) 0);
+  }
+  .spark {
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #ffe6a8 35%, rgba(232, 176, 74, 0) 70%);
+    box-shadow: 0 0 40px 18px rgba(255, 214, 140, 0.55);
+    z-index: 3;
+    opacity: 0;
+  }
+  .paper .k {
+    margin: 0;
+    line-height: normal;
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    /* el #8A5A16 del prototipo no llega a AA (4,27:1) sobre el papel; este da 5,19:1 */
+    color: #7a4e10;
+    font-weight: 700;
+  }
+  .paper h3 {
+    margin: 10px 0 12px;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.1;
+    font-weight: 700;
+    color: #24180a;
+  }
+  .paper p:not(.k) {
+    margin: 0 0 18px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #3b2c18;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chips li {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: normal;
+    padding: 5px 10px;
+    border: 1px solid #a07c44;
+    border-radius: 999px;
+    color: #4a3414;
+    background: rgba(138, 90, 22, 0.08);
+  }
+
+  .contact-film {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .contact__line {
+    margin: 0;
+    line-height: normal;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3vw, 42px);
+    font-weight: 700;
+    text-shadow: 0 2px 24px #000;
+  }
+  .name {
+    text-align: center;
+  }
+  .name__text {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(36px, 7vw, 112px);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: #fffdf6;
+    text-shadow: 0 0 18px rgba(170, 205, 255, 0.9), 0 0 60px rgba(120, 170, 255, 0.6), 0 0 120px rgba(232, 176, 74, 0.45);
+  }
+  .after {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .after__about {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #d8d2c4;
+    text-shadow: 0 1px 14px #000;
+  }
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  /* ================= Modo película ================= */
+  :global(.film-on) .film {
+    height: 16500px; /* ver P1/P2 en src/film/core/timeline.ts */
+  }
+  :global(.film-on) .stage {
+    display: block;
+    position: sticky;
+    top: 0;
+    width: auto;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+  }
+  :global(.film-on) .stage__canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Hasta que el motor escriba su estilo, los textos animados no se ven. */
+  :global(.film-on) [data-fx] {
+    opacity: 0;
+  }
+  :global(.film-on) .describe {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :global(.film-on) .hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 7.5%;
+    min-height: 48px;
+    padding: 0 var(--gutter);
+    z-index: 3;
+  }
+  :global(.film-on) .labels {
+    display: block;
+    position: relative;
+    height: 20px;
+    width: 320px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+    text-align: right;
+  }
+  .labels > div {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  :global(.film-on) .center {
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+    padding: 0 20px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  :global(.film-on) .projects__intro {
+    justify-content: flex-start;
+    padding-top: 14%;
+  }
+  :global(.film-on) .contact__intro {
+    justify-content: flex-end;
+    padding-bottom: 16%;
+  }
+  :global(.film-on) .hint {
+    display: block;
+    position: absolute;
+    bottom: 9%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: var(--muted);
+    letter-spacing: 0.3em;
+    z-index: 2;
+  }
+  :global(.film-on) .cap {
+    position: absolute;
+    left: clamp(20px, 5vw, 80px);
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: min(470px, 33vw);
+    z-index: 2;
+  }
+  /* Capas a pantalla completa: sus hijos se colocan respecto al escenario. */
+  :global(.film-on) .projects,
+  :global(.film-on) .contact-film {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  :global(.film-on) .after {
+    pointer-events: auto;
+  }
+  :global(.film-on) .proj {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  :global(.film-on) .pcard {
+    position: absolute;
+    left: 50%;
+    top: 25%;
+    margin: 0;
+    transform-origin: 50% 40%;
+    will-change: transform, opacity;
+    opacity: 0;
+    --u: 0;
+  }
+  :global(.film-on) .rod,
+  :global(.film-on) .spark {
+    display: block;
+  }
+  :global(.film-on) [data-ink] {
+    opacity: 0;
+  }
+  :global(.film-on) .name {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 60%;
+    transform: translateY(-50%);
+    z-index: 2;
+    pointer-events: none;
+    padding: 0 16px;
+  }
+  :global(.film-on) .after {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 70%;
+    z-index: 2;
+    padding: 0 20px;
+  }
+  :global(.film-on) .progress {
+    display: block;
+    position: absolute;
+    bottom: 3.5%;
+    left: var(--gutter);
+    right: var(--gutter);
+    height: 2px;
+    background: #2a2620;
+    z-index: 3;
+  }
+  .progress > div {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+
+  @media (max-width: 599px) {
+    :global(.film-on) .labels {
+      display: none;
+    }
+    .paper {
+      padding: 20px;
+    }
+    .paper p:not(.k) {
+      font-size: 14px;
+    }
+  }
+  /* Móvil: dioses arriba y textos abajo, como subtítulos. */
+  @media (max-width: 899px) {
+    :global(.film-on) .cap {
+      top: auto;
+      bottom: 9%;
+      transform: none;
+      max-width: none;
+      right: 20px;
+      left: 20px;
+    }
+    :global(.film-on) .cap > :not(.describe) {
+      background: rgba(5, 6, 8, 0.86);
+      padding: 6px 12px;
+      border-radius: 8px;
+      align-self: flex-start;
+    }
+  }
+</style>
