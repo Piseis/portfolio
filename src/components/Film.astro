@@ -22,6 +22,11 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
 <section class="film" data-film data-lang={lang} aria-label={t('filmLabel')}>
   <div class="stage">
     <canvas class="stage__canvas" aria-hidden="true"></canvas>
+    <canvas class="jump__canvas" data-jump-canvas aria-hidden="true" hidden></canvas>
+    <div class="jump__card" data-jump-card aria-hidden="true">
+      <span class="jump__num" data-jump-num></span>
+      <span class="jump__name" data-jump-name></span>
+    </div>
 
     <div class="hud">
       <div class="hud__left">
@@ -43,9 +48,9 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
                   const [num, name] = ch.label[lang].split(' — ');
                   return (
                     <li>
-                      <a href={ch.href} data-at={ch.at.toFixed(4)} data-from={ch.from.toFixed(4)}>
-                        <span class="chapters__num" aria-hidden="true">{num}</span>
-                        <span>{name ?? num}</span>
+                      <a href={ch.href} data-at={ch.at.toFixed(4)} data-land={ch.land.toFixed(4)} data-from={ch.from.toFixed(4)}>
+                        <span class="chapters__num" aria-hidden="true" data-num>{num}</span>
+                        <span data-name>{name ?? num}</span>
                       </a>
                     </li>
                   );
@@ -153,14 +158,15 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
   import { DEFAULT_LANG, isLang } from '../i18n/config';
 
   const root = document.querySelector<HTMLElement>('[data-film]');
-  const canvas = root?.querySelector<HTMLCanvasElement>('canvas');
+  const canvas = root?.querySelector<HTMLCanvasElement>('.stage__canvas');
+  const jumpCanvas = root?.querySelector<HTMLCanvasElement>('[data-jump-canvas]');
   if (root && canvas && document.documentElement.classList.contains('film-on')) {
     // ?p=0.42 congela la película en ese punto del scroll (capturas y depuración).
     const raw = new URLSearchParams(location.search).get('p');
     const frozen = raw != null && raw !== '' && !Number.isNaN(Number(raw)) ? Math.min(1, Math.max(0, Number(raw))) : null;
     const lang = isLang(root.dataset.lang) ? root.dataset.lang : DEFAULT_LANG;
     try {
-      startFilm({ root, canvas, lang, frozenP: frozen });
+      startFilm({ root, canvas, jumpCanvas, lang, frozenP: frozen });
     } catch (err) {
       console.error('[film] no se pudo iniciar, se muestra la versión en texto', err);
       document.documentElement.classList.remove('film-on');
@@ -182,6 +188,8 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
     padding-block: 24px 72px;
   }
   .stage__canvas,
+  .jump__canvas,
+  .jump__card,
   .labels,
   .hint,
   .progress,
@@ -633,7 +641,45 @@ const timing = (x: Timed) => ({ 'data-fx': x.fx, 'data-r': x.r, ...(x.space ? { 
     height: 7.5%;
     min-height: 48px;
     padding: 0 var(--gutter);
-    z-index: 3;
+    z-index: 5;
+  }
+  /* Salto entre secciones: lienzo del efecto y cartela del capítulo, encima de los textos (no del HUD). */
+  :global(.film-on) .jump__canvas:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+  }
+  :global(.film-on) .jump__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    padding: 0 24px;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .jump__num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+  }
+  .jump__name {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 4.4vw, 60px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #f6eedc;
+    text-shadow: 0 0 28px rgba(0, 0, 0, 0.9), 0 0 2px #000;
   }
   :global(.film-on) .labels {
     display: block;

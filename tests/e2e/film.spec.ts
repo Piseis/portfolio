@@ -15,7 +15,7 @@ test.describe('película', () => {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto('/');
     await expect(page.locator('html')).toHaveClass(/film-on/);
-    await expect(page.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
+    for (const c of await page.locator('canvas').all()) await expect(c).toHaveAttribute('aria-hidden', 'true');
     await expect.poll(() => opacity(page.getByRole('heading', { level: 1 }))).toBeGreaterThan(0.95);
     await page.waitForTimeout(300);
     expect(errors).toEqual([]);
@@ -125,6 +125,26 @@ test.describe('película', () => {
 
     await menu.getByRole('link', { name: 'Contacto' }).click();
     await expect.poll(() => opacity(page.locator('.btns')), { timeout: 8000 }).toBeGreaterThan(0.95);
+  });
+
+  test('menú «Secciones»: el salto no recorre las secciones intermedias', async ({ page }) => {
+    await page.goto('/');
+    const menu = page.getByRole('navigation', { name: 'Secciones de la portada' });
+    await menu.locator('summary').click();
+    // muestrea la opacidad de una sección intermedia (Backend) durante todo el salto a Trayectoria
+    const sampling = page.evaluate(() => new Promise<number>((done) => {
+      const h = [...document.querySelectorAll('h2')].find((e) => e.textContent === 'Un backend que golpea fuerte.')!;
+      let max = 0;
+      const t0 = performance.now();
+      const tick = () => {
+        max = Math.max(max, Number(getComputedStyle(h).opacity));
+        if (performance.now() - t0 < 2500) requestAnimationFrame(tick); else done(max);
+      };
+      requestAnimationFrame(tick);
+    }));
+    await menu.getByRole('link', { name: 'Trayectoria' }).click();
+    expect(await sampling).toBeLessThan(0.05);
+    await expect.poll(() => opacity(page.getByText('Trayectoria.', { exact: true }))).toBeGreaterThan(0.95);
   });
 
   test('menú «Secciones»: con teclado se abre, se recorre y se cierra con Escape', async ({ page }) => {

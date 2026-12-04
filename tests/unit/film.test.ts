@@ -6,6 +6,7 @@ import { overlayStyle, restingProgress } from '../../src/film/overlays';
 import { FILM_STRINGS } from '../../src/film/strings';
 import { buildWorld } from '../../src/film/world';
 import { activeChapter } from '../../src/film/chapters';
+import { cardAt, coverAt, SNAP_AT } from '../../src/film/jump';
 import { LANGS } from '../../src/i18n/config';
 
 describe('math', () => {
@@ -142,6 +143,8 @@ describe('índice de secciones', () => {
     ]);
     for (const [i, c] of CHAPTERS.entries()) {
       expect(c.from).toBeLessThan(c.at);
+      expect(c.land).toBeGreaterThanOrEqual(c.from);
+      expect(c.land).toBeLessThan(c.at);
       expect(c.at).toBeLessThanOrEqual(1);
       if (i > 0) expect(c.from).toBeGreaterThan(CHAPTERS[i - 1]!.at);
       // en su destino, la sección marcada es ella misma
@@ -157,5 +160,18 @@ describe('índice de secciones', () => {
   });
   it('antes de la primera sección no hay ninguna marcada', () => {
     expect(activeChapter(CHAPTERS.map((x) => x.from), 0)).toBe(-1);
+  });
+});
+
+describe('salto entre secciones', () => {
+  it('la pantalla está tapada del todo cuando se salta, y destapada al principio y al final', () => {
+    expect(coverAt(0)).toBe(0);
+    expect(coverAt(SNAP_AT)).toBe(1);
+    expect(coverAt(1)).toBe(0);
+  });
+  it('la cartela solo se ve alrededor del salto', () => {
+    expect(cardAt(0)).toBe(0);
+    expect(cardAt(SNAP_AT + 0.1)).toBe(1);
+    expect(cardAt(1)).toBe(0);
   });
 });

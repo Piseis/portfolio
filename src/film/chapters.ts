@@ -1,10 +1,13 @@
 /**
  * Menú «Secciones» del HUD. Sin JS es un <details> con anclas al documento lineal. Con la película, cada
- * enlace lleva el scroll al momento en que su sección se ve (`data-at`, scroll real P), pasa el foco a su
- * titular y marca la sección actual con aria-current (`data-from`: P en el que empieza).
+ * enlace pide al motor un salto (ver jump.ts) a su sección: `data-land` (donde aterriza) y `data-at` (donde
+ * se ve del todo), en scroll real P. Marca la sección actual con aria-current (`data-from`: P en el que empieza).
  */
 
-interface Link { el: HTMLAnchorElement; at: number; from: number }
+/** Lo que el motor necesita para saltar a una sección. */
+export interface ChapterJump { at: number; land: number; label: { num: string; name: string } }
+
+interface Link extends ChapterJump { el: HTMLAnchorElement; from: number }
 
 export interface Chapters {
   /** marca la sección en la que está el scroll real `P` */
@@ -19,13 +22,18 @@ export function activeChapter(froms: readonly number[], P: number): number {
   return k;
 }
 
-export function bindChapters(root: HTMLElement, goTo: (P: number, target: HTMLElement | null) => void): Chapters | null {
+export function bindChapters(root: HTMLElement, goTo: (ch: ChapterJump, target: HTMLElement | null) => void): Chapters | null {
   const menu = root.querySelector<HTMLDetailsElement>('[data-chapters]');
   if (!menu) return null;
   const links: Link[] = Array.from(menu.querySelectorAll<HTMLAnchorElement>('a[data-at]')).map((el) => ({
     el,
     at: Number(el.dataset.at),
+    land: Number(el.dataset.land),
     from: Number(el.dataset.from),
+    label: {
+      num: el.querySelector('[data-num]')?.textContent?.trim() ?? '',
+      name: el.querySelector('[data-name]')?.textContent?.trim() ?? el.textContent?.trim() ?? '',
+    },
   }));
   const froms = links.map((l) => l.from);
   let current = -2;
@@ -43,7 +51,7 @@ export function bindChapters(root: HTMLElement, goTo: (P: number, target: HTMLEl
     if (!link) return;
     e.preventDefault();
     close(false);
-    goTo(link.at, document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    goTo(link, document.getElementById(decodeURIComponent(a.hash.slice(1))));
   };
   // El enlace al formulario es un ancla normal: solo cerrar el menú.
   const onFormClick = (e: MouseEvent) => {

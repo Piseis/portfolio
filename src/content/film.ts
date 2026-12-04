@@ -6,7 +6,7 @@
  */
 import { restingProgress, type Fx } from '../film/overlays';
 import type { Localized } from '../i18n/config';
-import { P1, P2, parseRange, unumap, type Range } from '../film/core/timeline';
+import { P1, P2, parseRange, unumap, ZEUS, type Range } from '../film/core/timeline';
 
 /** Rango medido con el scroll real, relativo al inicio (P1) o al final (P2) del pasillo. */
 const inCorridor = (a: number, b: number, c: number, d: number, fromEnd = false) =>
@@ -323,11 +323,12 @@ export const CONTACT_DESCRIBE: Localized = {
 };
 
 /**
- * Índice de la película (menú «Secciones»). `href`: ancla en el documento lineal (sin JS). Con JS,
- * `at` es el scroll real `P` en el que la sección se ve del todo y `from`, el `P` en el que empieza
- * (para marcar la sección actual). Se calcula desde los rangos del guion: si cambian, el menú los sigue.
+ * Índice de la película (menú «Secciones»). `href`: ancla en el documento lineal (sin JS). Con JS, todo
+ * en scroll real `P`: `from`, donde empieza la sección (para marcar la actual); `land`, donde aterriza el
+ * salto (la sección aún no ha entrado, para verla entrar); `at`, donde se ve del todo. Se calcula desde
+ * los rangos del guion: si cambian, el menú los sigue.
  */
-export interface Chapter { href: string; label: Localized; from: number; at: number }
+export interface Chapter { href: string; label: Localized; from: number; land: number; at: number }
 
 const toScroll = (x: Timed, pick: (r: Range) => number) => {
   const v = pick(parseRange(x.r));
@@ -339,9 +340,13 @@ export const CHAPTERS: Chapter[] = [
   ...CAPTIONS.map((c) => {
     const kicker = c.items.find((it) => it.kind === 'kicker')!;
     const heading = c.items.find((it) => it.kind === 'heading')!;
-    return { href: `#sec-${c.id}`, label: kicker.text, from: toScroll(kicker, start), at: toScroll(heading, restingProgress) };
+    const from = toScroll(kicker, start);
+    return { href: `#sec-${c.id}`, label: kicker.text, from, land: from, at: toScroll(heading, restingProgress) };
   }),
-  { href: '#projects-title', label: PROJECTS_INTRO.kicker.text, from: toScroll(PROJECTS_INTRO.kicker, start), at: toScroll(PROJECTS_INTRO.heading, restingProgress) },
-  // En el contacto, el momento en que ya están el nombre y los botones (no la frase de entrada).
-  { href: '#credits-title', label: CONTACT.kicker.text, from: toScroll(CONTACT.kicker, start), at: toScroll(CONTACT.links, restingProgress) },
+  (() => {
+    const from = toScroll(PROJECTS_INTRO.kicker, start);
+    return { href: '#projects-title', label: PROJECTS_INTRO.kicker.text, from, land: from, at: toScroll(PROJECTS_INTRO.heading, restingProgress) };
+  })(),
+  // Contacto: aterriza justo antes del impacto del rayo y llega a cuando ya están el nombre y los botones.
+  { href: '#credits-title', label: CONTACT.kicker.text, from: toScroll(CONTACT.kicker, start), land: unumap(ZEUS.hit - 0.012), at: toScroll(CONTACT.links, restingProgress) },
 ];
