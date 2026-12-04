@@ -1,7 +1,7 @@
 /** 05 Servicios e integraciones — Hermes: corre entre columnas y lanza mensajes de luz a los nodos. */
 import { clamp01, easeOutCubic, PI, ramp as sq } from '../core/math';
 import { backlight, eyes, glowLabel, orb } from '../render/fx';
-import { ARM, blob, chain, foot, HEAD_PROFILE, hand, LEG, limb, silhouette, tf, type Chain, type Shapes } from '../render/rig';
+import { ARM, blob, chain, foot, HEAD_PROFILE, hand, LEG, limb, silhouette, spline, tf, type Chain, type Pt, type Shapes } from '../render/rig';
 import type { God } from './types';
 
 export const hermes: God = ({ ctx, q, t, reduce, strings }) => {
@@ -52,6 +52,29 @@ export const hermes: God = ({ ctx, q, t, reduce, strings }) => {
   });
 };
 
+/** Pluma unitaria a lo largo de +x (de la raíz a la punta redondeada), algo curvada hacia arriba. */
+const PLUME: Pt[] = [[0, -0.3], [0.3, -0.5], [0.65, -0.5], [0.9, -0.36], [1.03, -0.12], [1.0, 0.06], [0.82, 0.22], [0.5, 0.36], [0.2, 0.36], [0, 0.26]];
+
+/**
+ * Ala emplumada del talón: cinco plumas en abanico hacia atrás (las de abajo, más largas), con huecos entre las
+ * puntas, y una capa de plumas cortas que cubre las raíces. `u`: unidad de tamaño; `a`: giro del ala.
+ */
+function plumedWing(F: Shapes, plumes: Path2D[], x: number, y: number, u: number, a: number, flap: number) {
+  const feather = (ang: number, len: number, wid: number, from: number, outline: boolean) => {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    const pts = PLUME.map(([px, py]): Pt => {
+      const lx = from + px * len, ly = py * wid;
+      return [x + lx * c - ly * s, y + lx * s + ly * c];
+    });
+    const path = spline(pts, true);
+    F.push(path); if (outline) plumes.push(path);
+  };
+  const spread = 0.27 + flap * 0.05;
+  for (let i = 0; i < 5; i++) feather(PI + a + 0.2 + i * spread, u * (2.5 - i * 0.22), u * 0.52, u * 0.2, true);
+  // plumas cortas (coberteras) sobre las raíces
+  for (let i = 0; i < 3; i++) feather(PI + a + 0.45 + i * 0.4, u * 1.1, u * 0.58, 0, false);
+}
+
 /** Tamaño de las alas de los talones (en su sección y en el salto): mayores que en el prototipo, para que se noten. */
 export const HERMES_WINGS = 2.1;
 
@@ -63,6 +86,7 @@ export const HERMES_WINGS = 2.1;
 export function hermesRunner(ctx: CanvasRenderingContext2D, ph: number, cw: number, eyeA: number, wings = 1) {
   ctx.translate(0, -10 * (0.5 + 0.5 * Math.cos(2 * ph)));
   const F: Shapes = [];
+  const plumes: Path2D[] = [];
   const lean = 0.2;
   const legs: Array<{ k: number; J: Chain; shin: number }> = [];
   const arms: Array<{ up: number; fo: number }> = [];
@@ -84,9 +108,7 @@ export function hermesRunner(ctx: CanvasRenderingContext2D, ph: number, cw: numb
     // alas del talón
     const flap = Math.sin(cw * 3 + l.k);
     if (wings > 1) {
-      // ala grande (salto entre secciones): ala de perfil, arco alto delante y plumas escalonadas hacia atrás
-      const o = flap * 0.18;
-      blob(F, tf([[0.2, 0.15], [-0.15, -0.9], [-0.7, -1.7 + o], [-1.5, -1.85 + o * 1.3], [-2.7, -1.5 + o * 1.5], [-2.05, -1.05 + o], [-2.45, -0.8 + o * 0.8], [-1.7, -0.55 + o * 0.5], [-1.95, -0.25 + o * 0.4], [-1.15, -0.12], [-1.2, 0.12], [-0.4, 0.05]], fx2 - 6, fy - 6, 13 * wings, fa * 0.3));
+      plumedWing(F, plumes, fx2 - 6, fy - 6, 13 * wings, fa * 0.3 + flap * 0.12, flap);
     } else {
       blob(F, tf([[0, -0.2], [-1.6, -1.3 - flap * 0.3], [-1.2, -0.6], [-2.0, -0.7 - flap * 0.25], [-0.2, 0.25]], fx2 - 4, fy - 6, 13, fa));
     }
@@ -110,5 +132,11 @@ export function hermesRunner(ctx: CanvasRenderingContext2D, ph: number, cw: numb
   drawLeg(legs[0]!);
   drawArm(arms[0]!, true);
   silhouette(ctx, F, '#9FD2FF', 16, -210, 230);
+  // contorno tenue de cada pluma, para que el ala se lea emplumada y no como una sola membrana
+  if (plumes.length) {
+    ctx.save(); ctx.strokeStyle = 'rgba(159,210,255,0.4)'; ctx.lineWidth = 1.1;
+    for (const pl of plumes) ctx.stroke(pl);
+    ctx.restore();
+  }
   eyes(ctx, [[hcx + 14, hcy - 3, 4]], '#DDF0FF', eyeA);
 }
