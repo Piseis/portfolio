@@ -47,6 +47,10 @@ src/components/Film.astro  el escenario: canvas (aria-hidden) + todo el texto en
 - **Menú «Secciones»** (HUD): lleva a cualquier sección (01–09) o al formulario. Con la película, salta al
   momento en que se ve la sección, enfoca su titular y marca la actual (`aria-current`); sin JS, son anclas.
   El índice (`CHAPTERS` en `src/content/film.ts`) se calcula desde los rangos del guion; la lógica, en `src/film/chapters.ts`.
+- **Salto entre secciones** (`src/film/jump.ts`): no se recorre la película hasta el destino. Hermes cruza la
+  pantalla (`src/film/jumps/hermes.ts`; hacia la derecha si se avanza, hacia la izquierda si se retrocede) y su
+  estela la tapa; con ella tapada se salta justo antes de la sección, con la cartela del capítulo, y al
+  barrerse la estela se ve entrar la sección. Con movimiento reducido, fundido corto.
   `prefers-reduced-motion`: sin grano, flotación, parpadeos ni desenfoque; todo avanza solo con el scroll.
 - **Sin JS** (o si el motor falla): la clase `film-on` no se pone y la portada es una página lineal con todo
   el contenido (perfil, stack, trayectoria, proyectos y contacto).

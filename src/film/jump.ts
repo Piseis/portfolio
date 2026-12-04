@@ -9,7 +9,7 @@ import { clamp01, smoothstep } from './core/math';
 import type { World } from './world';
 
 /** Duración del efecto (tapar + destapar). */
-export const JUMP_MS = 1100;
+export const JUMP_MS = 1000;
 /** Momento (0..1 del efecto) en el que la pantalla está tapada del todo y se salta. */
 export const SNAP_AT = 0.45;
 /** Tapado total entre estos dos momentos. */
@@ -28,7 +28,7 @@ export function coverAt(k: number): number {
 
 /** Opacidad de la cartela del capítulo: entra con la pantalla tapada y sale al destaparse. */
 export function cardAt(k: number): number {
-  return smoothstep(clamp01((k - 0.28) / 0.14)) * (1 - smoothstep(clamp01((k - 0.68) / 0.22)));
+  return smoothstep(clamp01((k - 0.3) / 0.12)) * (1 - smoothstep(clamp01((k - 0.58) / 0.14)));
 }
 
 export interface JumpFrame {
@@ -57,5 +57,5 @@ export const fadeFx: JumpFx = ({ ctx, W, H, cover }) => {
   ctx.fillRect(0, 0, W, H);
 };
 
-/** El efecto que usa la película. */
-export const jumpFx: JumpFx = fadeFx;
+/** El efecto que usa la película: la estela de Hermes (src/film/jumps/hermes.ts). */
+export { hermesFx as jumpFx } from './jumps/hermes';

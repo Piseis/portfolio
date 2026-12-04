@@ -26,11 +26,40 @@ export const hermes: God = ({ ctx, q, t, reduce, strings }) => {
 
   // Ciclo de carrera
   ctx.save(); ctx.translate(-150, 0);
-  const ph = reduce ? q * 40 : q * 30 + t / 130;
+  hermesRunner(ctx, reduce ? q * 40 : q * 30 + t / 130, reduce ? 0 : t / 150, em);
+  ctx.restore();
+
+  // Mensajes de luz hacia cada nodo
+  strings.hermesNodes.forEach((n, k) => {
+    const nx = 170, ny = -190 + k * 92;
+    const u = clamp01((q - 0.15 - k * 0.12) / 0.14);
+    if (u > 0 && u < 1) {
+      const sx = -60, sy = -60;
+      for (let tr = 0; tr < 8; tr++) {
+        const uu = easeOutCubic(clamp01(u - tr * 0.03)), cxp = 40, cyp = Math.min(sy, ny) - 120;
+        const x = (1 - uu) * (1 - uu) * sx + 2 * (1 - uu) * uu * cxp + uu * uu * nx;
+        const y = (1 - uu) * (1 - uu) * sy + 2 * (1 - uu) * uu * cyp + uu * uu * ny;
+        orb(ctx, x, y, 5 - tr * 0.5, '150,210,255', (1 - tr / 8) * em);
+      }
+    }
+    if (u >= 1) {
+      const pulse = reduce ? 1 : 0.75 + 0.25 * Math.sin(t / 300 + k);
+      ctx.save(); ctx.globalAlpha *= em; ctx.strokeStyle = `rgba(160,215,255,${pulse})`; ctx.lineWidth = 2; ctx.shadowColor = '#9FD2FF'; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(nx, ny, 12, 0, PI * 2); ctx.stroke(); ctx.restore();
+      orb(ctx, nx, ny, 4, '150,210,255', em);
+      glowLabel(ctx, n, nx + 24, ny, '#DDF0FF', 15, 'left', em);
+    }
+  });
+};
+
+/**
+ * Hermes corriendo, a contraluz y mirando a la derecha, con los pies en y≈230. `ph`: fase de la zancada;
+ * `cw`: aleteo de capa y alas; `eyeA`: brillo de los ojos. Lo usan su sección y el salto entre secciones.
+ */
+export function hermesRunner(ctx: CanvasRenderingContext2D, ph: number, cw: number, eyeA: number) {
   ctx.translate(0, -10 * (0.5 + 0.5 * Math.cos(2 * ph)));
   const F: Shapes = [];
   const lean = 0.2;
-  const cw = reduce ? 0 : t / 150;
   const legs: Array<{ k: number; J: Chain; shin: number }> = [];
   const arms: Array<{ up: number; fo: number }> = [];
   for (const k of [0, 1]) {
@@ -70,28 +99,5 @@ export const hermes: God = ({ ctx, q, t, reduce, strings }) => {
   drawLeg(legs[0]!);
   drawArm(arms[0]!, true);
   silhouette(ctx, F, '#9FD2FF', 16, -210, 230);
-  eyes(ctx, [[hcx + 14, hcy - 3, 4]], '#DDF0FF', em);
-  ctx.restore();
-
-  // Mensajes de luz hacia cada nodo
-  strings.hermesNodes.forEach((n, k) => {
-    const nx = 170, ny = -190 + k * 92;
-    const u = clamp01((q - 0.15 - k * 0.12) / 0.14);
-    if (u > 0 && u < 1) {
-      const sx = -60, sy = -60;
-      for (let tr = 0; tr < 8; tr++) {
-        const uu = easeOutCubic(clamp01(u - tr * 0.03)), cxp = 40, cyp = Math.min(sy, ny) - 120;
-        const x = (1 - uu) * (1 - uu) * sx + 2 * (1 - uu) * uu * cxp + uu * uu * nx;
-        const y = (1 - uu) * (1 - uu) * sy + 2 * (1 - uu) * uu * cyp + uu * uu * ny;
-        orb(ctx, x, y, 5 - tr * 0.5, '150,210,255', (1 - tr / 8) * em);
-      }
-    }
-    if (u >= 1) {
-      const pulse = reduce ? 1 : 0.75 + 0.25 * Math.sin(t / 300 + k);
-      ctx.save(); ctx.globalAlpha *= em; ctx.strokeStyle = `rgba(160,215,255,${pulse})`; ctx.lineWidth = 2; ctx.shadowColor = '#9FD2FF'; ctx.shadowBlur = 14;
-      ctx.beginPath(); ctx.arc(nx, ny, 12, 0, PI * 2); ctx.stroke(); ctx.restore();
-      orb(ctx, nx, ny, 4, '150,210,255', em);
-      glowLabel(ctx, n, nx + 24, ny, '#DDF0FF', 15, 'left', em);
-    }
-  });
-};
+  eyes(ctx, [[hcx + 14, hcy - 3, 4]], '#DDF0FF', eyeA);
+}

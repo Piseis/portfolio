@@ -7,6 +7,7 @@ import { FILM_STRINGS } from '../../src/film/strings';
 import { buildWorld } from '../../src/film/world';
 import { activeChapter } from '../../src/film/chapters';
 import { cardAt, coverAt, SNAP_AT } from '../../src/film/jump';
+import { trail } from '../../src/film/jumps/hermes';
 import { LANGS } from '../../src/i18n/config';
 
 describe('math', () => {
@@ -173,5 +174,16 @@ describe('salto entre secciones', () => {
     expect(cardAt(0)).toBe(0);
     expect(cardAt(SNAP_AT + 0.1)).toBe(1);
     expect(cardAt(1)).toBe(0);
+  });
+});
+
+describe('estela de Hermes', () => {
+  it('tapa toda la pantalla alrededor del salto y la deja libre al final', () => {
+    for (const k of [SNAP_AT - 0.08, SNAP_AT, SNAP_AT + 0.1]) {
+      const { head, tail } = trail(k);
+      expect(head).toBeGreaterThan(1);
+      expect(tail).toBeLessThan(0);
+    }
+    expect(trail(1).tail).toBeGreaterThan(1);
   });
 });
