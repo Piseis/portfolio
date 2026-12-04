@@ -4,7 +4,7 @@
  * como el bus que los une, con mensajes de luz que lo recorren.
  */
 import { clamp01, lerp, PI, ramp as sq } from '../core/math';
-import { backlight, embers, eyes, glowLabel, mist, orb } from '../render/fx';
+import { backlight, embers, glowLabel, mist, orb } from '../render/fx';
 import { blob, silhouette, spline, tf, type Pt, type Shapes } from '../render/rig';
 import type { God } from './types';
 
@@ -53,16 +53,44 @@ function at(s: number): { x: number; y: number; a: number } {
   return { x: lerp(a[0], b[0], k), y: lerp(a[1], b[1], k), a: Math.atan2(b[1] - a[1], b[0] - a[0]) };
 }
 
-/** Pluma unitaria a lo largo de +x, de la raíz a la punta redondeada. */
+/** Pluma corta del lomo (unidad a lo largo de +x, punta redondeada). */
 const PLUME: Pt[] = [[0, -0.3], [0.3, -0.5], [0.65, -0.5], [0.9, -0.36], [1.03, -0.12], [1.0, 0.06], [0.82, 0.22], [0.5, 0.36], [0.2, 0.36], [0, 0.26]];
-const plume = (F: Shapes, out: Path2D[], x: number, y: number, ang: number, len: number, wid: number) => {
+const bodyPlume = (F: Shapes, out: Path2D[], x: number, y: number, ang: number, len: number, wid: number) => {
   const c = Math.cos(ang), s = Math.sin(ang);
   const p = spline(PLUME.map(([px, py]): Pt => [x + px * len * c - py * wid * s, y + px * len * s + py * wid * c]), true);
   F.push(p); out.push(p);
 };
 
+/** Pluma que se pinta aparte, de atrás adelante, para que tape el contorno de las de detrás. */
+interface Layered { shape: Path2D; quill: Path2D }
+
+/**
+ * Pluma larga y curva: sale de (x, y) con ángulo `ang`, larga `len`, ancha `wid`, y se curva `bend` (fracción
+ * del largo, hacia la normal). Añade la silueta a `F`, y la silueta y el cañón (línea central) a `layered`.
+ */
+function plume(F: Shapes, layered: Layered[], x: number, y: number, ang: number, len: number, wid: number, bend: number) {
+  const c = Math.cos(ang), sn = Math.sin(ang);
+  const W = (lx: number, ly: number): Pt => [x + lx * c - ly * sn, y + lx * sn + ly * c];
+  const mid = (u: number): Pt => [u * len, bend * len * u * u];
+  const L: Pt[] = [], R: Pt[] = [], C: Pt[] = [];
+  for (let k = 0; k <= 8; k++) {
+    const u = k / 8;
+    const [cx, cy] = mid(u);
+    const tx = len, ty = 2 * bend * len * u, tl = Math.hypot(tx, ty);
+    const nx = -ty / tl, ny = tx / tl;
+    // base estrecha, cuerpo ancho y punta redondeada (cuarto de elipse)
+    const hw = wid * 0.5 * (u < 0.7 ? 0.3 + 0.7 * Math.sin((PI / 2) * Math.min(1, u / 0.45)) : Math.sqrt(Math.max(0, 1 - ((u - 0.7) / 0.32) ** 2)));
+    L.push(W(cx + nx * hw, cy + ny * hw)); R.push(W(cx - nx * hw, cy - ny * hw));
+    if (u <= 0.85) C.push(W(cx, cy));
+  }
+  const [ex, ey] = mid(1.04);
+  const shape = spline([...L, W(ex, ey), ...R.reverse()], true);
+  F.push(shape);
+  layered.push({ shape, quill: spline(C, false) });
+}
+
 /** Cabeza de perfil mirando a +x (unidad), con la mandíbula aparte para abrirla. */
-const HEAD_UP: Pt[] = [[-0.7, -0.5], [0, -0.72], [0.8, -0.56], [1.4, -0.26], [1.58, -0.04], [1.15, 0.08], [0.3, 0.12], [-0.6, 0.36]];
+const HEAD_UP: Pt[] = [[-0.7, -0.5], [0, -0.7], [0.45, -0.8], [0.8, -0.6], [1.4, -0.3], [1.62, -0.1], [1.5, 0.06], [1.15, 0.08], [0.3, 0.12], [-0.6, 0.36]];
 const JAW: Pt[] = [[-0.4, 0.1], [0.5, 0.14], [1.25, 0.22], [1.2, 0.36], [0.5, 0.5], [-0.5, 0.46]];
 
 /** Largo del cuerpo: la cola sigue en la tierra hasta el final (el cuerpo une todos los anillos). */
@@ -124,7 +152,9 @@ export const quetzalcoatl: God = ({ ctx, q, t, reduce, world, strings }) => {
     const [nx, ny] = NODES[k]!;
     const a = clamp01((head - track.nodeAt[k]! - 18) / 60);
     if (a <= 0) return;
-    glowLabel(ctx, n, nx, ny + (ny < 0 ? -48 : 50), '#D9FFF3', 14, 'center', a * em);
+    // la última, a la derecha del anillo: encima queda el penacho de la cabeza al final
+    if (k === NODES.length - 1) glowLabel(ctx, n, nx + 22, ny + 4, '#D9FFF3', 14, 'left', a * em);
+    else glowLabel(ctx, n, nx, ny + (ny < 0 ? -48 : 50), '#D9FFF3', 14, 'center', a * em);
   });
 
   embers(ctx, world.parts, q, t, reduce, '140,240,205', em * 0.4, 760, 0.3);
@@ -147,7 +177,8 @@ function sunStone(ctx: CanvasRenderingContext2D, q: number, t: number, reduce: b
 
 function serpent(ctx: CanvasRenderingContext2D, head: number, tail: number, t: number, reduce: boolean, em: number) {
   const F: Shapes = [];
-  const plumes: Path2D[] = [];
+  const layered: Layered[] = [];
+  const bodyEdges: Path2D[] = [];
   // Ondulación que recorre el cuerpo (nula en la cabeza, para que no tiemble al pasar por los anillos).
   const wob = (s: number) => (reduce ? 0 : Math.sin(s / 40 - t / 170) * 5 * clamp01((head - s) / 120));
   const radius = (s: number) => {
@@ -171,27 +202,47 @@ function serpent(ctx: CanvasRenderingContext2D, head: number, tail: number, t: n
   for (let s = head - 70; s > Math.max(tail, -60) + 30; s -= 30) {
     const p = at(s), r = radius(s), w = wob(s);
     const nx = -Math.sin(p.a), ny = Math.cos(p.a);
-    plume(F, plumes, p.x + nx * (w - r * 0.7), p.y + ny * (w - r * 0.7), p.a + PI - 0.75, 12 + r * 1.6, 5 + r * 0.25);
+    bodyPlume(F, bodyEdges, p.x + nx * (w - r * 0.7), p.y + ny * (w - r * 0.7), p.a + PI - 0.75, 12 + r * 1.6, 5 + r * 0.25);
   }
 
-  // Collar de plumas tras la cabeza (como en las esculturas) y penacho.
-  const h = at(head), neck = at(head - 34);
-  for (let i = 0; i < 9; i++) {
-    const side = i % 2 ? 1 : -1, j = Math.floor(i / 2);
-    plume(F, plumes, neck.x, neck.y, neck.a + PI + side * (0.9 + j * 0.32), 40 - j * 4, 11);
+  // Melena de plumas en el cuello: hileras a los dos lados, escalonadas como tejas y abiertas hacia atrás.
+  for (let j = 2; j >= 0; j--) {
+    const p = at(head - 18 - j * 15), r = radius(head - 18 - j * 15);
+    const nx = -Math.sin(p.a), ny = Math.cos(p.a);
+    for (const side of [-1, 1]) {
+      plume(F, layered, p.x + nx * side * r * 0.5, p.y + ny * side * r * 0.5, p.a + PI - side * (0.85 - j * 0.15), 36 - j * 4, 12, -side * 0.12);
+    }
   }
+
+  // Cabeza y penacho: plumas que nacen a lo largo del cráneo, las de delante más erguidas y cortas.
+  const h = at(head);
   const open = 0.18 + (reduce ? 0 : 0.08 * Math.sin(t / 400));
   const hs = 24;
-  blob(F, tf(HEAD_UP, h.x, h.y, hs, h.a));
-  blob(F, tf(JAW, h.x - 0.4 * hs * Math.cos(h.a), h.y - 0.4 * hs * Math.sin(h.a), hs, h.a + open));
-  const crestX = h.x + Math.cos(h.a) * -0.3 * hs - Math.sin(h.a) * -0.55 * hs;
-  const crestY = h.y + Math.sin(h.a) * -0.3 * hs + Math.cos(h.a) * -0.55 * hs;
-  for (let i = 0; i < 5; i++) plume(F, plumes, crestX, crestY, h.a + PI + 0.35 + i * 0.22, 58 - i * 6, 13);
+  const ch = Math.cos(h.a), shh = Math.sin(h.a);
+  const local = (lx: number, ly: number): Pt => [h.x + (lx * ch - ly * shh) * hs, h.y + (lx * shh + ly * ch) * hs];
+  for (let i = 3; i >= 0; i--) {
+    const [rx, ry] = local(0.45 - i * 0.36, -0.5);
+    plume(F, layered, rx, ry, h.a + PI + 1.25 - i * 0.26, hs * (1.6 + i * 0.32), hs * 0.5, 0.16);
+  }
+  const headShapes = [spline(tf(HEAD_UP, h.x, h.y, hs, h.a), true), spline(tf(JAW, h.x - 0.4 * hs * ch, h.y - 0.4 * hs * shh, hs, h.a + open), true)];
+  F.push(...headShapes);
 
   ctx.save(); ctx.globalAlpha *= em;
   silhouette(ctx, F, RIM, 16, -220, GROUND);
+  // cañón de cada pluma (solo la línea central: los contornos cruzados ensucian)
   ctx.strokeStyle = `rgba(${RGB},0.38)`; ctx.lineWidth = 1.1;
-  for (const p of plumes) ctx.stroke(p);
+  for (const p of bodyEdges) ctx.stroke(p);
+  ctx.lineWidth = 1;
+  // Penacho y melena: cada pluma tapa a las de detrás (relleno, contorno tenue y cañón); la cabeza, encima.
+  const fill = ctx.createLinearGradient(0, -220, 0, GROUND);
+  fill.addColorStop(0, '#13161E'); fill.addColorStop(0.55, '#08090D'); fill.addColorStop(1, '#030304');
+  ctx.fillStyle = fill;
+  for (const { shape, quill } of layered) {
+    ctx.fill(shape);
+    ctx.strokeStyle = `rgba(${RGB},0.42)`; ctx.stroke(shape);
+    ctx.strokeStyle = `rgba(${RGB},0.3)`; ctx.stroke(quill);
+  }
+  for (const hp of headShapes) ctx.fill(hp);
   // Escamas: marcas tenues a lo largo del cuerpo.
   ctx.strokeStyle = `rgba(${RGB},0.16)`;
   for (let i = 4; i < spine.length - 2; i += 3) {
@@ -209,6 +260,10 @@ function serpent(ctx: CanvasRenderingContext2D, head: number, tail: number, t: n
   ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(ta + 0.4) * 7 * fl, my + Math.sin(ta + 0.4) * 7 * fl);
   ctx.stroke();
   ctx.restore();
-  const ex = h.x + Math.cos(h.a) * 0.55 * hs - Math.sin(h.a) * -0.3 * hs, ey = h.y + Math.sin(h.a) * 0.55 * hs + Math.cos(h.a) * -0.3 * hs;
-  eyes(ctx, [[ex, ey, 4]], '#D9FFF3', em);
+  // Ojo almendrado, girado con la cabeza.
+  const [ex, ey] = local(0.6, -0.32);
+  ctx.save(); ctx.globalAlpha *= em; ctx.translate(ex, ey); ctx.rotate(h.a);
+  ctx.fillStyle = '#D9FFF3'; ctx.shadowColor = '#D9FFF3'; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.ellipse(0, 0, 5, 1.9, 0, 0, PI * 2); ctx.fill();
+  ctx.restore();
 }
